@@ -160,7 +160,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
     <p class="lede">
       从一个公开的 2D-CNN 复现代码出发，我为同一个任务做了四轮改进：
       <b>加物理通道</b>、<b>换数据集</b>、<b>有标签的迁移学习</b>、<b>无标签的域适应</b>。
-      每一轮都有消融实验与统计检验，也在过程中修正了三处会让结论翻转的问题。
+      每一轮都有消融实验与统计检验，也在过程中修正了几处会让结论翻转的问题。
     </p>
     <div class="meta">
       <span>严靖</span>
@@ -212,7 +212,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
         目标数据一多，收益就消失了。域适应（AdaBN / CORAL）不能替代微调。</li>
     </ol>
     <p class="muted small">
-      实验覆盖 9 个数据集、5 个候选源域，每个结论至少 5 个种子，并做了配对检验。
+      实验覆盖 9 个数据集、5 个候选源域，关键结论 5–10 个种子，并做了配对检验。
       所有代码、数据划分与结果表都可以复现（见附录）。
     </p>
   </div>
@@ -652,7 +652,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
           <td>剔除 AOC 电芯重跑：−60.8% → −60.4%，结论不变</td></tr>
       <tr><td><b>GPU 非确定性</b><br>同配置基线从 7.0% 漂到 10.4%</td>
           <td>同一配置重复运行</td>
-          <td>cudnn 确定性 + ≥10 种子：UConn 由 +0.3% 修正为 −17.9%</td></tr>
+          <td>cudnn 确定性 + 5 种子：UConn 由 +0.3% 修正为 −17.9%</td></tr>
       <tr><td><b>测试集随种子变化</b><br>p 值全在 0.4 以上</td>
           <td>按容量档实验前后对比</td>
           <td>固定测试集：同效应量 p 降至 0.001</td></tr>
