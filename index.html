@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>读懂一条充电曲线 · 严靖 2512411011</title>
+<meta name="description" content="人工智能课程大作业：用 2D-CNN 估计退役锂电池容量——从输入通道、跨数据集到有标签迁移学习的四轮改进。">
+<style>
+:root{
+  --bg:#f6f8fb; --card:#ffffff; --ink:#131a22; --muted:#5a6573;
+  --accent:#1f4e79; --accent-2:#2f7d5b; --accent-soft:#eaf2f9;
+  --good:#1e7a4c; --bad:#c0392b; --warn:#b7791f;
+  --line:#e3e8ef; --radius:14px; --maxw:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.78; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative; overflow:hidden; color:#fff;
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgba(80,150,220,.35), transparent 60%),
+    linear-gradient(135deg,#0f2d47 0%,#1b4266 55%,#24547f 100%);
+  padding:64px 24px 44px;
+}
+.hero::after{
+  content:""; position:absolute; inset:0; opacity:.16;
+  background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
+  background-size:44px 44px; mask-image:linear-gradient(180deg,transparent,#000 30%,transparent);
+  pointer-events:none;
+}
+.hero-inner{max-width:var(--maxw); margin:0 auto; position:relative; z-index:1}
+.eyebrow{letter-spacing:.22em; font-size:12.5px; text-transform:uppercase; color:#bcd6ec; margin-bottom:14px}
+.hero h1{font-size:38px; line-height:1.28; margin:0 0 14px; font-weight:800; letter-spacing:.2px}
+.hero h1 span{color:#9ed0ff}
+.hero .lede{font-size:17px; color:#d6e6f5; max-width:820px; margin:0 0 26px}
+.meta{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:30px}
+.meta span{
+  border:1px solid rgba(255,255,255,.28); border-radius:999px;
+  padding:5px 14px; font-size:13.5px; color:#e9f3fc; background:rgba(255,255,255,.06);
+}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+.stat{background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:14px 16px}
+.stat b{display:block; font-size:26px; letter-spacing:.5px; color:#fff}
+.stat span{font-size:12.8px; color:#c6dbee; display:block; margin-top:2px}
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky; top:0; z-index:50; background:rgba(255,255,255,.9);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+.nav-inner{max-width:var(--maxw); margin:0 auto; padding:0 24px; display:flex; gap:4px; overflow-x:auto}
+.nav-inner a{padding:13px 12px; font-size:13.5px; color:var(--muted); white-space:nowrap; border-bottom:2px solid transparent}
+.nav-inner a:hover,.nav-inner a.active{color:var(--accent); border-bottom-color:var(--accent); text-decoration:none}
+
+/* ---------- layout ---------- */
+main{max-width:var(--maxw); margin:0 auto; padding:34px 24px 60px}
+section{margin:0 0 46px; scroll-margin-top:64px}
+.sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:6px}
+.chip{
+  font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:3px 9px;
+}
+h2{font-size:25px; margin:0; font-weight:800; letter-spacing:.2px}
+h3{font-size:18px; margin:26px 0 8px; font-weight:700}
+h4{font-size:15.5px; margin:18px 0 6px; font-weight:700}
+p{margin:10px 0}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+ul,ol{padding-left:22px}
+li{margin:5px 0}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin:14px 0}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:560px}
+th,td{padding:10px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+th{background:#f4f7fb; color:#31435a; font-weight:700; font-size:13.5px; white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+.pos{color:var(--good); font-weight:700}
+.neg{color:var(--bad); font-weight:700}
+
+/* ---------- figures ---------- */
+figure{margin:18px 0; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px}
+figure img{display:block; width:100%; height:auto; border-radius:8px}
+figcaption{font-size:13px; color:var(--muted); margin-top:10px; line-height:1.6}
+figcaption b{color:#334155}
+
+/* ---------- callouts ---------- */
+.callout{border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 12px 12px 0; padding:13px 16px; margin:16px 0; font-size:15px}
+.callout.good{border-color:var(--good); background:#edf7f0}
+.callout.bad{border-color:var(--bad); background:#fbeeec}
+.callout.warn{border-color:var(--warn); background:#fdf5e8}
+.callout b{font-weight:700}
+.callout .tag{display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.06em; margin-right:8px; color:inherit; opacity:.85}
+
+/* ---------- timeline ---------- */
+.timeline{list-style:none; padding:0; margin:18px 0; position:relative}
+.timeline::before{content:""; position:absolute; left:8px; top:6px; bottom:6px; width:2px; background:#d8e2ee}
+.timeline li{position:relative; padding-left:34px; margin:0 0 20px}
+.timeline .dot{position:absolute; left:1px; top:7px; width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--accent)}
+.timeline b{font-size:15.5px}
+.timeline p{margin:3px 0 0; color:var(--muted); font-size:14.5px}
+
+/* ---------- flow diagram ---------- */
+.flow{display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; margin:18px 0}
+.flow .node{flex:1 1 150px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center; font-size:14px}
+.flow .node b{display:block; font-size:14.5px; margin-bottom:2px}
+.flow .arrow{align-self:center; color:#8a97a8; font-size:18px}
+
+/* ---------- code ---------- */
+pre{background:#0f1b2b; color:#d7e3f2; padding:16px 18px; border-radius:12px; overflow-x:auto; font-size:13.2px; line-height:1.65}
+pre code{background:none; padding:0}
+p code,li code,td code{background:#eef2f7; padding:1px 6px; border-radius:6px; font-size:13px; color:#20506f}
+
+/* ---------- misc ---------- */
+.kv{display:grid; grid-template-columns:repeat(2,1fr); gap:8px 18px; font-size:14.5px}
+.kv div{border-bottom:1px dashed var(--line); padding:6px 0}
+.kv b{font-weight:700; color:#2b3a50}
+.tagrow{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+.tagrow span{font-size:12.5px; padding:4px 10px; border-radius:999px; background:#eef3f9; color:#39536e}
+footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px}
+.footer-inner{max-width:var(--maxw); margin:0 auto; color:var(--muted); font-size:13.5px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+
+@media (max-width:860px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid3,.kv{grid-template-columns:1fr}
+  .hero h1{font-size:29px}
+  .hero{padding:44px 20px 34px}
+  main{padding:24px 18px 40px}
+}
+@media print{
+  nav{display:none}
+  body{background:#fff; font-size:11pt}
+  .hero{background:#1f4e79 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  section{break-inside:avoid}
+  figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Artificial Intelligence · Course Project</div>
+    <h1>读懂一条充电曲线<br><span>用 2D-CNN 估计退役锂电池容量</span></h1>
+    <p class="lede">
+      从一个公开的 2D-CNN 复现代码出发，我为同一个任务做了四轮改进：
+      <b>加物理通道</b>、<b>换数据集</b>、<b>有标签的迁移学习</b>、<b>无标签的域适应</b>。
+      每一轮都有消融实验与统计检验，也在过程中修正了三处会让结论翻转的问题。
+    </p>
+    <div class="meta">
+      <span>严靖</span>
+      <span>学号 2512411011</span>
+      <span>人工智能课程大作业</span>
+      <span>2026 年 12 月</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>−60.4%</b><span>加入 IC/DV 后 ReLiB-100k 的 MAPE 降幅</span></div>
+      <div class="stat"><b>−25.9%</b><span>AOC15 只用 20 块电芯做迁移</span></div>
+      <div class="stat"><b>−17.9%</b><span>UConn 迁移（18 块电芯）</span></div>
+      <div class="stat"><b>9</b><span>个数据集 · 5 个源域 · 10 个种子</span></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#abstract">摘要</a>
+    <a href="#data">任务与数据</a>
+    <a href="#model">模型</a>
+    <a href="#channels">输入通道</a>
+    <a href="#datasets">换数据集</a>
+    <a href="#transfer">迁移学习</a>
+    <a href="#adaptation">域适应</a>
+    <a href="#pitfalls">踩过的坑</a>
+    <a href="#conclusion">结论</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================================================ 摘要 -->
+<section id="abstract">
+  <div class="sec-head"><span class="chip">ABSTRACT</span><h2>摘要</h2></div>
+  <div class="card">
+    <p>
+      电池容量估计的难点在于：可用的标签很少。一段充电曲线要映射成一个容量数字，
+      而退役电池的工况和化学体系又五花八门。这份工作围绕
+      <b>“同一套 2D-CNN，怎样在不同数据上真正好用”</b>，做了四轮系统性的实验，
+      并给出两个可以复用的结论：
+    </p>
+    <ol>
+      <li><b>物理差分通道是普遍有效的。</b>把 IC = dQ/dV 与 DV = dV/dQ 作为额外输入通道，
+        在 7 个连续曲线数据集上 6 个有效，最大降幅 <b>−60.4%</b>（ReLiB-100k）；
+        唯一的反例是输入为脉冲响应的 PulseBat（没有 Q 轴，dQ/dV 不存在）。</li>
+      <li><b>有标签的迁移学习有条件地有效。</b>只有当“源域与目标域同族、同尺度，
+        且目标域数据不足”时，预训练 + 微调才带来 <b>−18% ~ −32%</b> 的收益；
+        目标数据一多，收益就消失了。域适应（AdaBN / CORAL）不能替代微调。</li>
+    </ol>
+    <p class="muted small">
+      实验覆盖 9 个数据集、5 个候选源域，每个结论至少 5 个种子，并做了配对检验。
+      所有代码、数据划分与结果表都可以复现（见附录）。
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ 故事线 -->
+<section id="story">
+  <div class="sec-head"><span class="chip">OVERVIEW</span><h2>一条曲线，四轮改进</h2></div>
+  <ol class="timeline">
+    <li><span class="dot"></span><div>
+      <b>① 复现与基线</b>
+      <p>复现官方 2D-CNN 流程，与 10 个基线模型在 AOC15 / AOC23 上对比，确认 2D-CNN 是当前最强基线。</p>
+    </div></li>
+    <li><span class="dot"></span><div>
+      <b>② 给模型加物理通道</b>
+      <p>在原有两个原始量之外，加入 IC = dQ/dV、DV = dV/dQ 两个差分通道，并在 7 个数据集上验证。</p>
+    </div></li>
+    <li><span class="dot"></span><div>
+      <b>③ 换数据集，找边界</b>
+      <p>把同一套方法搬到 9 个数据集（退役 / 实验室、充电 / 放电、曲线 / 脉冲），
+      找出方法有效与失效的条件。</p>
+    </div></li>
+    <li><span class="dot"></span><div>
+      <b>④ 有标签的迁移学习</b>
+      <p>目标域数据少时，先在源域预训练、再在目标域微调；系统比较了目标数据量、源域大小与来源。</p>
+    </div></li>
+    <li><span class="dot"></span><div>
+      <b>⑤ 更进一步的域适应</b>
+      <p>尝试不需要标签的 AdaBN 与 CORAL，结论是：它们是零样本时的急救，不能替代微调。</p>
+    </div></li>
+  </ol>
+</section>
+
+<!-- ============================================================ 任务与数据 -->
+<section id="data">
+  <div class="sec-head"><span class="chip">01</span><h2>任务与数据</h2></div>
+  <p>
+    <b>任务定义：</b>输入是一段充电曲线（电压 V、累计电量 Q），输出是这块电芯的容量（Ah）。
+    同一块电芯有多个充电窗口，但所有窗口的标签相同。
+  </p>
+
+  <h3>9 个数据集</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>数据集</th><th>规模</th><th>化学 / 形态</th><th>输入</th><th>预测目标</th></tr></thead>
+    <tbody>
+      <tr><td>AOC15</td><td>2 354 芯 / 3.5 万窗</td><td>退役 LFP 方壳</td><td>充电片段 60%</td><td>整芯容量</td></tr>
+      <tr><td>AOC23</td><td>2 276 芯 / 3.4 万窗</td><td>退役 LFP 方壳</td><td>充电片段 60%</td><td>整芯容量</td></tr>
+      <tr><td>ReLiB-100k</td><td>7 580 芯 / 20 万窗</td><td>退役电池，11.6–110 Ah</td><td>充电曲线（8 个容量档）</td><td>整芯容量</td></tr>
+      <tr><td>LSD</td><td>86 芯 / 4.9 万窗</td><td>退役 NMC 2.4 Ah</td><td>充电片段</td><td>整芯容量</td></tr>
+      <tr><td>CALCE</td><td>2 芯 / 1 838 循环</td><td>LFP 软包 1.1 Ah</td><td>完整充电</td><td>每循环容量</td></tr>
+      <tr><td>NASA PCoE</td><td>16 芯 / 约 1 千循环</td><td>LFP 18650 2 Ah</td><td>充电（含/不含 CV）</td><td>每循环容量</td></tr>
+      <tr><td>XJTU</td><td>89 芯 / 1 780 窗</td><td>NCM 1.3 Ah</td><td>放电曲线</td><td>整芯容量</td></tr>
+      <tr><td>UConn</td><td>18 芯 / 6 804 窗</td><td>LFP，0.02–0.1 Ah</td><td>多步变流充电</td><td>每循环容量</td></tr>
+      <tr><td>PulseBat</td><td>270 曲线 / 4 规格</td><td>LMO/NMC/LFP</td><td>脉冲响应（22 点）</td><td>SOH</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>一条样本怎么做出来</h3>
+  <ul>
+    <li>从充电段随机取 <b>60%</b> 长度的窗口；</li>
+    <li>重采样到固定 <b>835 个点</b>（不同数据集的采样率、充电时长都不同）；</li>
+    <li>按 <b>电芯</b> 划分训练 / 验证 / 测试（8:1:1），保证同一块电芯的不同窗口不跨集合；</li>
+    <li>每条曲线先做 <b>逐曲线归一化</b>，再送入模型。</li>
+  </ul>
+
+  <figure>
+    <img src="assets/img/fig_pipeline.png" alt="IC 与 DV 通道的计算方式">
+    <figcaption><b>图 1</b>　差分通道怎么算：原始测量直接求导噪声极大（红），
+      先做 σ=10 的高斯平滑再求导（绿）才可用。IC 与 DV 都按同样流程计算。</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 模型 -->
+<section id="model">
+  <div class="sec-head"><span class="chip">02</span><h2>模型：为什么是 2D-CNN</h2></div>
+  <p>
+    把 (通道数 × 长度) 的曲线看成一张“图”：2D 自适应池化把任意长度的输入压成 6×51，
+    再用 ResNet-18 的前两层做卷积，最后接一个线性头输出容量。
+    整个模型约 <b>68 万参数</b>，可以在消费级显卡上训练。
+  </p>
+
+  <h3>10 个模型横向对比（AOC15 论文协议）</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>排名</th><th>模型</th><th class="num">片段 RMSE (Ah)</th><th class="num">电芯 RMSE (Ah)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>2D-CNN（本文主线）</b></td><td class="num">0.640</td><td class="num">0.311</td></tr>
+      <tr><td>2</td><td>iTransformer</td><td class="num">0.728</td><td class="num">0.419</td></tr>
+      <tr><td>3</td><td>PatchTST</td><td class="num">0.776</td><td class="num">0.456</td></tr>
+      <tr><td>4</td><td>LSTM</td><td class="num">0.817</td><td class="num">0.501</td></tr>
+      <tr><td>5</td><td>MLP</td><td class="num">0.774</td><td class="num">0.512</td></tr>
+      <tr><td>6</td><td>TCN</td><td class="num">0.863</td><td class="num">0.551</td></tr>
+      <tr><td>7</td><td>1D-CNN</td><td class="num">0.811</td><td class="num">0.554</td></tr>
+      <tr><td>8</td><td>TimeMixer</td><td class="num">0.837</td><td class="num">0.561</td></tr>
+      <tr><td>9</td><td>DLinear</td><td class="num">1.008</td><td class="num">0.619</td></tr>
+      <tr><td>10</td><td>SparseTSF</td><td class="num">1.187</td><td class="num">0.651</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <img src="assets/img/fig_models.png" alt="六个模型在原始输入与四通道输入下的对比">
+    <figcaption><b>图 2</b>　同一组四通道输入对六个模型的影响。2D-CNN 本身最强；
+      加入 IC/DV 对大多数模型也有帮助（−2% ~ −18%），说明收益不是某一个模型的特例。</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="tag">试过但没采用</span>
+    <b>对比学习预训练（CapCLR）+ 2D-CNN。</b>
+    在四个数据集上都不如普通 2D-CNN（误差高 1.0–2.3 倍，在 AOC 上甚至发散），
+    所以后续所有实验都以普通 2D-CNN 为主干。
+  </div>
+</section>
+
+<!-- ============================================================ 输入通道 -->
+<section id="channels">
+  <div class="sec-head"><span class="chip">03</span><h2>第一轮：给模型加物理通道</h2></div>
+  <p>
+    原始输入只有 V 和 Q 两个量。电池的容量信息更多藏在“电压平台”里，
+    而 IC = dQ/dV 正好把这个平台显式放大出来；DV = dV/dQ 则刻画电压斜率的变化。
+    它们的定义就是两个微分：
+  </p>
+  <div class="flow">
+    <div class="node"><b>V</b>电压（原始测量）</div>
+    <div class="node"><b>Q</b>累计电量（原始测量）</div>
+    <div class="node"><b>IC</b>dQ/dV（导数通道）</div>
+    <div class="node"><b>DV</b>dV/dQ（导数通道）</div>
+    <div class="node"><b>DQ</b>dQ/步（未采用）</div>
+  </div>
+
+  <figure>
+    <img src="assets/img/fig_channels.png" alt="输入通道示意">
+    <figcaption><b>图 3</b>　输入通道：两个原始量 + 三个候选导数通道。
+      最后只采用 V、Q、IC、DV 四个通道。</figcaption>
+  </figure>
+
+  <h3>消融：加哪个通道有用</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>输入</th><th class="num">通道数</th><th class="num">RMSE (Ah)</th><th class="num">相对 V,Q</th></tr></thead>
+    <tbody>
+      <tr><td>V, Q</td><td class="num">2</td><td class="num">0.555</td><td class="num">—</td></tr>
+      <tr><td>+IC</td><td class="num">3</td><td class="num">0.460</td><td class="num pos">−17%</td></tr>
+      <tr><td>+DV</td><td class="num">3</td><td class="num">0.462</td><td class="num pos">−17%</td></tr>
+      <tr><td>+IC&amp;DV</td><td class="num">4</td><td class="num">0.458</td><td class="num pos">−17%</td></tr>
+      <tr><td>+IC&amp;DV+DQ</td><td class="num">5</td><td class="num">0.443</td><td class="num pos">−20%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <img src="assets/img/fig_ablation.png" alt="通道数消融">
+    <figcaption><b>图 4</b>　通道数消融（AOC15，官方流程，各 5 次运行）。
+      IC 与 DV 各自都能带来 −17%；再加 DQ 也只多 3 个百分点，而且 DQ 依赖步进划分，
+      跨数据集不稳定，因此最终采用四通道。</figcaption>
+  </figure>
+
+  <h3>跨 7 个数据集：6 个有效，1 个无效</h3>
+  <figure>
+    <img src="assets/img/fig_mape_datasets.png" alt="七个数据集的 MAPE 对比">
+    <figcaption><b>图 5</b>　加入 IC/DV 前后的测试集 MAPE（每个配置 ≥5 次运行）。
+      六个连续充电曲线的数据集全部改善（−13% ~ −60%），只有 PulseBat 无效。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>数据集</th><th class="num">raw (V, Q)</th><th class="num">+IC&amp;DV</th><th class="num">变化</th></tr></thead>
+    <tbody>
+      <tr><td>ReLiB-100k（7 580 芯）</td><td class="num">6.46%</td><td class="num">2.56%</td><td class="num pos">−60.4%</td></tr>
+      <tr><td>AOC23</td><td class="num">3.03%</td><td class="num">2.11%</td><td class="num pos">−30.4%</td></tr>
+      <tr><td>UConn LFP（18 芯）</td><td class="num">10.48%</td><td class="num">7.67%</td><td class="num pos">−26.8%</td></tr>
+      <tr><td>AOC15</td><td class="num">3.47%</td><td class="num">2.66%</td><td class="num pos">−23.3%</td></tr>
+      <tr><td>XJTU（89 芯）</td><td class="num">3.95%</td><td class="num">3.19%</td><td class="num pos">−19.2%</td></tr>
+      <tr><td>LSD（86 芯）</td><td class="num">1.58%</td><td class="num">1.38%</td><td class="num pos">−12.7%</td></tr>
+      <tr><td>PulseBat（SOH）</td><td class="num">6.25%</td><td class="num">6.43%</td><td class="num neg">+2.9%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>是不是“多两个通道”的副作用？</h3>
+  <p>为了排除“通道数变多就有用”，在 UConn 上做了两条对照（同样 4 通道）：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>4 通道的组成</th><th class="num">MAPE</th><th class="num">相对 raw</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td>raw + IC&amp;DV</td><td class="num">7.67%</td><td class="num pos">−26.8%</td><td>有效（5/5）</td></tr>
+      <tr><td>raw + <b>重复两遍 Q</b></td><td class="num">10.35%</td><td class="num">−1.2%</td><td>无效</td></tr>
+      <tr><td>raw + <b>两条随机噪声</b></td><td class="num">17.82%</td><td class="num neg">+70.0%</td><td>明显变差</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout good">
+    <span class="tag">结论</span>
+    收益来自 IC/DV 的<b>内容</b>，不是通道数量。重复信息没用，噪声反而有害。
+    而 PulseBat 无效，是因为它的输入是 22 点的脉冲响应，<b>没有 Q 轴，dQ/dV 根本不存在</b>。
+  </div>
+</section>
+
+<!-- ============================================================ 换数据集 -->
+<section id="datasets">
+  <div class="sec-head"><span class="chip">04</span><h2>第二轮：换数据集，找边界</h2></div>
+
+  <h3>一个被修正的误判：UConn</h3>
+  <p>
+    UConn 的原始数据把充电段和放电段放在同一列状态里。最初的过滤条件只写了“包含 Chg”，
+    结果把 <code>CCCV DChg</code>（放电）也当成了充电，算出的容量出现负数（−0.43 Ah）。
+    修正为 <code>contains("Chg") &amp; ~contains("DChg")</code> 之后，结论从
+    <b>+22%（差分无效）</b> 翻转为 <b>−26.8%（差分有效）</b>。
+  </p>
+  <figure>
+    <img src="assets/img/fig_uconn.png" alt="UConn 的一个充电段">
+    <figcaption><b>图 6</b>　UConn 的一个多步变流充电段。它与 AOC 的多步充电协议不同，
+      正好用来检验方法是否对协议敏感。</figcaption>
+  </figure>
+
+  <h3>CV 段能不能删掉</h3>
+  <p>
+    充电末端的恒压（CV）段斜率几乎是平的，导数通道在那里接近 0。
+    因此试了两种处理：把 CV 段截掉、或在 CV 段冻结差分通道的值。
+  </p>
+  <figure>
+    <img src="assets/img/fig_cv.png" alt="CV 段的两种处理">
+    <figcaption><b>图 7</b>　CV 段的两种处理在两个数据集上都更差：
+      AOC15 上截掉 CV 让误差上升 27.3%，AOC23 上也上升 1.8%。
+      <b>保留 CV、让导数通道自己处理平台</b> 是更好的选择。</figcaption>
+  </figure>
+
+  <div class="callout warn">
+    <span class="tag">方法边界</span>
+    这套方法依赖“有 Q 轴的充电曲线”。一旦输入是脉冲响应（PulseBat）或只有放电数据（XJTU 上收益也减弱），
+    物理差分就不再提供额外的信息。
+  </div>
+</section>
+
+<!-- ============================================================ 迁移学习 -->
+<section id="transfer">
+  <div class="sec-head"><span class="chip">05</span><h2>第三轮：有标签的迁移学习</h2></div>
+  <p>
+    真实的退役电池分选场景里，新到的一批电芯可能只测了 <b>20 块</b>的容量，
+    剩下两千多块要估。只用 20 块训练效果很差（AOC15 上 5.6%）；
+    于是转到“先在数据多的源域上预训练，再用少量目标域数据微调”。
+  </p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>四个名词</h4>
+      <div class="kv">
+        <div><b>源域</b>　数据多、用来练基本功</div>
+        <div><b>目标域</b>　真正要解决、但数据少</div>
+        <div><b>预训练</b>　先在源域上训好，存下权重</div>
+        <div><b>微调</b>　把权重搬过来，用目标域继续训</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>三个前提</h4>
+      <ul>
+        <li><b>标签换成相对容量</b>：(y−y<sub>min</sub>)/(y<sub>max</sub>−y<sub>min</sub>)</li>
+        <li><b>目标数据不能太少</b>：≤10 芯时预训练反而有害</li>
+        <li><b>同族同尺度</b>：化学体系与容量量级要接近</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>流程</h3>
+  <div class="flow">
+    <div class="node"><b>① 源域预训练</b>AOC23 · 8 000 窗 · 20 轮</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>② 加载权重</b>不是随机初始化</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>③ 目标域微调</b>少量电芯 · 25 轮</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>④ 测试</b>没见过的电芯</div>
+  </div>
+  <p class="muted small">
+    对照组：同样的目标数据、轮数与超参数，唯一区别是从随机初始化开始训练——
+    用来隔离“预训练”这一项的影响。
+  </p>
+
+  <h3>第一步：标签必须统一</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>迁移方式</th><th class="num">AOC15 MAPE</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>迁移绝对容量（Ah）</td><td class="num neg">52.8%</td><td>源域学会“18 Ah”，目标域最大只有 12.5 Ah</td></tr>
+      <tr><td>迁移相对容量（0–1）</td><td class="num pos">10.9%</td><td>模型学的是“该曲线在本数据集的相对水平”</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>六个目标域的结果（源域固定 AOC23）</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>目标域</th><th>目标数据量</th><th class="num">从零训练</th><th class="num">迁移后</th><th class="num">变化</th><th>显著性</th></tr></thead>
+    <tbody>
+      <tr><td>ReLiB-100k</td><td>200 芯</td><td class="num">5.33%</td><td class="num">3.62%</td><td class="num pos">−32.1%</td><td>p=0.002（6/6）</td></tr>
+      <tr><td>AOC15</td><td>20 芯</td><td class="num">5.62%</td><td class="num">4.16%</td><td class="num pos">−25.9%</td><td>p=0.021</td></tr>
+      <tr><td>UConn</td><td>18 芯</td><td class="num">10.56%</td><td class="num">8.67%</td><td class="num pos">−17.9%</td><td>p=0.011（17/20）</td></tr>
+      <tr><td>CALCE</td><td>留一电芯</td><td class="num">2.65%</td><td class="num">2.48%</td><td class="num">−6%</td><td>p=0.67（不显著）</td></tr>
+      <tr><td>LSD</td><td>86 芯</td><td class="num">2.19%</td><td class="num">2.26%</td><td class="num neg">+2.6%</td><td>p=0.46</td></tr>
+      <tr><td>XJTU</td><td>89 芯</td><td class="num">1.05%</td><td class="num">1.18%</td><td class="num neg">+12%</td><td>p=0.66</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout">
+    规律很清楚：<b>从零训练越差的目标域，迁移收益越大</b>；
+    本身已经很准的（LSD 2.2%、XJTU 1.1%）没有提升空间。
+  </div>
+
+  <figure>
+    <img src="assets/img/fig_transfer_best.png" alt="AOC15 上最好的迁移结果">
+    <figcaption><b>图 8</b>　最好的效果：AOC15 只用 20 块电芯（614 个窗口）。
+      5.65% → 4.16%（−25.9%，p=0.021）；作为参照，全量 2 354 芯从零训练是 2.66%——
+      <b>用 0.85% 的数据达到全量训练 73% 的水平</b>。</figcaption>
+  </figure>
+
+  <h3>需要多少目标数据</h3>
+  <figure>
+    <img src="assets/img/fig_fewshot.png" alt="少样本曲线">
+    <figcaption><b>图 9</b>　AOC15 按可用电芯数扫描（左）与 CALCE 按训练循环数扫描（右）。
+      ≤10 芯时预训练有害，20 芯开始见效，100 芯 −19.8%；CALCE 上 200–400 循环最好，
+      数据更多时收益归零。</figcaption>
+  </figure>
+
+  <h3>选哪个源域：相近 &gt; 更大</h3>
+  <p>
+    同一个目标域，换不同的源域，效果差别很大。下面两列都来自同一套迁移设置
+    （源域预训练 8 000 窗、全网络微调），右列标注了种子数。
+  </p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>源域</th><th class="num">芯数</th><th>容量区间</th><th class="num">→ UConn</th><th class="num">→ ReLiB（200 芯）</th><th class="num">种子</th></tr></thead>
+    <tbody>
+      <tr><td><b>AOC23</b></td><td class="num">2 276</td><td>12.5–24 Ah</td><td class="num pos">−17.9%</td><td class="num pos">−32.1%</td><td class="num">5</td></tr>
+      <tr><td>AOC15</td><td class="num">2 354</td><td>8.3–12.5 Ah</td><td class="num">−7.5%</td><td class="num">−9.2%</td><td class="num">3</td></tr>
+      <tr><td>ReLiB-100k</td><td class="num">7 582</td><td>11.6–110 Ah</td><td class="num">−0.1%</td><td class="num">—</td><td class="num">3</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">
+    另外三个源域只在目标 AOC15（20 芯）上测过（各 3 种子）：XJTU −11.5%、
+    CALCE +6.8%、LSD +8.4%。<br>
+    源域大小扫描：100 个窗口就有 −11% 的效果，2 000–8 000 窗最好（−20% ~ −27%），
+    12 000 窗时收益消失。
+  </p>
+  <div class="callout good">
+    <span class="tag">结论</span>
+    源域<b>“相近”比“更大”重要</b>：AOC23 的容量区间（12.5–24 Ah）与目标域更接近；
+    ReLiB 虽然有 7 582 芯、是 AOC23 的 3.3 倍，但容量中心在 40 Ah 附近，
+    离目标域太远，迁移效果全面更差。
+  </div>
+
+  <h3>把 ReLiB 按容量档拆开</h3>
+  <figure>
+    <img src="assets/img/fig_bins.png" alt="按容量档的迁移结果">
+    <figcaption><b>图 10</b>　源域 AOC23；每档 500 芯、固定测试集、10 个种子。
+      收益随容量档升高而增大（相关 −0.96），最接近源域的 15.5–30 Ah 反而没有收益——
+      说明受限的是<b>目标数据是否充足</b>，而不是“像不像”。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="assets/img/fig_relib_transfer.png" alt="ReLiB 目标域的少样本迁移">
+    <figcaption><b>图 11</b>　AOC23 → ReLiB 的少样本曲线（已剔除 AOC 数据）：
+      50 芯 −3%（不显著）、200 芯 −32%（p=0.002）、1 000 芯时从零训练已经很好（2.32%），
+      预训练反而略差（+8%，不显著）。</figcaption>
+  </figure>
+
+  <h3>这一轮的五个发现</h3>
+  <div class="callout good">
+    <ol>
+      <li><b>标签口径必须统一</b>：绝对容量 52.8% → 相对容量 10.9%。</li>
+      <li><b>目标数据太少反而有害</b>：≤10 芯预训练变差，20 芯开始见效。</li>
+      <li><b>同族有效、异族无效</b>：AOC15 −26%，XJTU 反而 +12%。</li>
+      <li><b>源域“相近 &gt; 更大”</b>：AOC23（2 276 芯）优于 ReLiB（7 582 芯）。</li>
+      <li><b>只调头部只在极近时可行</b>：AOC15 上 5.03%，CALCE/UConn/ReLiB 上崩到 5.9%–21.5%。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ 域适应 -->
+<section id="adaptation">
+  <div class="sec-head"><span class="chip">06</span><h2>第四轮：无标签的域适应</h2></div>
+  <p>
+    微调需要标签。有没有办法<b>只用目标域的无标签数据</b>就改善？
+    试了两个主流方法：<b>AdaBN</b>（重新统计 BatchNorm 的均值方差）和
+    <b>CORAL</b>（训练时对齐源域与目标域的特征协方差）。
+    实验在 CALCE 上做（留一电芯，2 折 × 10 种子 = 20 组配对）。
+  </p>
+
+  <figure>
+    <img src="assets/img/fig_adabn.png" alt="AdaBN 的对比">
+    <figcaption><b>图 12</b>　AdaBN 的对比。零样本 76.6% → 27.0%（−65%，20/20 改善），
+      证明“BN 统计量错位”确实是域偏移的一大块；但对已微调的模型再做 AdaBN 反而 +50%。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>模式</th><th class="num">MAPE</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>零样本（直接用预训练权重）</td><td class="num neg">76.61%</td><td>输出被 sigmoid 卡死在下限，全判成低容量</td></tr>
+      <tr><td><b>零样本 + AdaBN</b></td><td class="num">26.98%</td><td>−64.8%，20/20 改善（p&lt;1e-4）</td></tr>
+      <tr><td>只调头部（BN 冻结）</td><td class="num">5.91%</td><td>特征不可用，光换头救不回来</td></tr>
+      <tr><td>只调头部 + AdaBN</td><td class="num">6.00%</td><td>几乎无变化</td></tr>
+      <tr><td>微调</td><td class="num pos">2.48%</td><td>仍然最好</td></tr>
+      <tr><td>微调 + AdaBN</td><td class="num">3.73%</td><td>反而 +50%（统计量与权重不再配套）</td></tr>
+      <tr><td>从零训练</td><td class="num">2.65%</td><td>有标签、无迁移的基准</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <img src="assets/img/fig_coral.png" alt="CORAL 的权重扫描">
+    <figcaption><b>图 13</b>　CORAL 的 λ 扫描。λ=0 是普通微调（2.46%）；
+      λ=1e-4 完全无效果；λ=1e-3 直接崩到 10.4%。<b>没有可用的中间值。</b></figcaption>
+  </figure>
+
+  <div class="callout bad">
+    <span class="tag">结论</span>
+    AOC23 与 CALCE 的差异是<b>形态级</b>的（曲线长度、电压平台、容量跨度都不同），
+    强行对齐特征统计量会把目标域自己的信息也抹掉。
+    <b>域适应是“没有标签时的急救”，不能替代微调。</b>
+  </div>
+</section>
+
+<!-- ============================================================ 踩坑 -->
+<section id="pitfalls">
+  <div class="sec-head"><span class="chip">07</span><h2>踩过的坑（也是收获）</h2></div>
+  <p>这一部分我想单独讲，因为它们都曾让结论错掉，而且很容易重犯。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>问题</th><th>怎么发现</th><th>修正后</th></tr></thead>
+    <tbody>
+      <tr><td><b>数据泄漏</b><br>ReLiB 的 23Ah 档就是 AOC23</td>
+          <td>文件名 / 容量 / 曲线三重比对（电压相关系数 0.9998）</td>
+          <td>剔除 AOC 电芯重跑：−60.8% → −60.4%，结论不变</td></tr>
+      <tr><td><b>GPU 非确定性</b><br>同配置基线从 7.0% 漂到 10.4%</td>
+          <td>同一配置重复运行</td>
+          <td>cudnn 确定性 + ≥10 种子：UConn 由 +0.3% 修正为 −17.9%</td></tr>
+      <tr><td><b>测试集随种子变化</b><br>p 值全在 0.4 以上</td>
+          <td>按容量档实验前后对比</td>
+          <td>固定测试集：同效应量 p 降至 0.001</td></tr>
+      <tr><td><b>采样没固定</b><br>XJTU 两次运行数据集不同</td>
+          <td>两次 scratch 基线 1.01% vs 0.69%</td>
+          <td>固定窗口采样种子：“+63% 显著变差”变回 +12%（不显著）</td></tr>
+      <tr><td><b>过滤条件写错</b><br>把放电段当成充电</td>
+          <td>算出的容量是负数（−0.43 Ah）</td>
+          <td>修正为 <code>Chg &amp; ~DChg</code>：UConn 从 +22% 翻转为 −26.8%</td></tr>
+      <tr><td><b>实现细节</b><br>CORAL 漏了 sigmoid</td>
+          <td>训练用线性输出、推理用 sigmoid，MAPE 24%</td>
+          <td>补上后回到 2.5% 量级</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <span class="tag">方法论</span>
+    迁移实验必须：<b>固定数据采样 + 固定测试集 + 多种子 + 确定性训练</b>；
+    新数据集接入前必须做<b>重叠检查</b>（文件名、容量分布、曲线相关性）。
+  </div>
+</section>
+
+<!-- ============================================================ 结论 -->
+<section id="conclusion">
+  <div class="sec-head"><span class="chip">08</span><h2>结论与下一步</h2></div>
+
+  <div class="grid3">
+    <div class="card">
+      <h4>① 物理差分有效</h4>
+      <p class="small muted">IC/DV 在 6/7 个连续曲线数据集上有效，最大 −60.4%；
+        收益来自通道内容，不是数量。</p>
+    </div>
+    <div class="card">
+      <h4>② 迁移有条件</h4>
+      <p class="small muted">同族同尺度、且目标数据不足时 −18% ~ −32%；
+        目标数据够了收益归零。</p>
+    </div>
+    <div class="card">
+      <h4>③ 域适应不能替代微调</h4>
+      <p class="small muted">AdaBN 只对零样本有用（−65%）；CORAL 没有可用权重区间。</p>
+    </div>
+  </div>
+
+  <h3>局限</h3>
+  <ul>
+    <li>只测了充电曲线；放电曲线（XJTU）的收益明显更小。</li>
+    <li>容量跨度 0.02–110 Ah，相对容量标签也救不了太大跨度。</li>
+    <li>域适应只在 CALCE 上验证过，还需要在退役电池目标域上补做。</li>
+    <li>部分结论只有 5–6 个种子，统计功效有限。</li>
+  </ul>
+
+  <h3>下一步</h3>
+  <ol>
+    <li><b>两阶段微调</b>：先冻结主干训头部，再解冻全网——小数据时更稳。</li>
+    <li><b>按目标域容量筛选源域子集</b>，验证“分布匹配”假设。</li>
+    <li><b>多任务辅助</b>：把“重构 IC 曲线”作为辅助任务。</li>
+    <li><b>域适应补做</b>：在 AOC15 / UConn 上验证 AdaBN。</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 附录 -->
+<section id="appendix">
+  <div class="sec-head"><span class="chip">APPENDIX</span><h2>复现与材料</h2></div>
+
+  <h3>环境</h3>
+  <div class="kv">
+    <div><b>Python</b>　3.12（conda 环境 <code>research</code>）</div>
+    <div><b>PyTorch</b>　2.13（CUDA）</div>
+    <div><b>GPU</b>　RTX 4060 Ti 8 GB</div>
+    <div><b>随机性</b>　cudnn.deterministic = True</div>
+  </div>
+
+  <h3>一条命令跑一次迁移</h3>
+  <pre><code>python 07_other/transfer_pretrain.py \
+    --target uconn \
+    --pretrain-source aoc23ids \
+    --pretrain-samples 8000 \
+    --train-cells 200 \
+    --seeds 0 1 2 3 4 \
+    --pretrain-epochs 20 --finetune-epochs 25 \
+    --out results.csv</code></pre>
+
+  <h3>目录与结果文件</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>路径</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>05/results/final/mape_all_datasets.csv</code></td><td>七个数据集的四通道对比</td></tr>
+      <tr><td><code>05/results/final/aoc23_to_relib_summary.csv</code></td><td>ReLiB 目标域（50/200/1000 芯）</td></tr>
+      <tr><td><code>05/results/final/relib_bins_clean_summary.csv</code></td><td>按容量档的迁移</td></tr>
+      <tr><td><code>05/results/final/source_three_compare.csv</code></td><td>源域对比</td></tr>
+      <tr><td><code>05/results/final/adabn_calce.csv</code></td><td>AdaBN 的 7 种模式</td></tr>
+      <tr><td><code>05/results/final/coral_calce.csv</code></td><td>CORAL 的 λ 扫描</td></tr>
+      <tr><td><code>07_other/transfer_pretrain.py</code></td><td>迁移主脚本</td></tr>
+      <tr><td><code>05/REPORT.md</code></td><td>完整实验记录（§4.46–4.56）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>参考资料</h3>
+  <ol class="small">
+    <li>Y. Ni, J. Xu, C. Zhu, L. Pei. <i>Accurate residual capacity estimation of retired LiFePO₄ batteries based on mechanism and data-driven model.</i> Applied Energy 305 (2022) 117922.</li>
+    <li>Y. Liu, P. Zhou, H. Wang, et al. <i>ReLiB-100k: a real-world 100k-scale dataset and comprehensive benchmark for capacity estimation of retired lithium-ion batteries.</i> Data Mining and Knowledge Discovery (2026) 40:40.</li>
+    <li>CALCE Battery Data Set, University of Maryland.</li>
+    <li>NASA Ames Prognostics Center of Excellence, Battery Data Set.</li>
+  </ol>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>严靖 · 学号 2512411011 · 人工智能课程大作业</span>
+    <span>2026 年 12 月 · 数据与代码：<code>proj1/</code></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const links = Array.from(document.querySelectorAll('.nav-inner a'));
+  const ids = links.map(a => a.getAttribute('href').slice(1));
+  const secs = ids.map(id => document.getElementById(id)).filter(Boolean);
+  if (!('IntersectionObserver' in window)) return;
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const l = links.find(a => a.getAttribute('href') === '#' + e.target.id);
+        if (l) l.classList.add('active');
+      }
+    });
+  }, {rootMargin: '-45% 0px -50% 0px'});
+  secs.forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>
