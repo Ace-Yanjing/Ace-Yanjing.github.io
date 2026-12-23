@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最终报告</title>
+<style>
+:root{--ink:#131a22;--muted:#5a6573;--line:#e3e8ef;--accent:#1f4e79;--bg:#f6f8fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.8;
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:30px 20px 70px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top a{color:var(--accent);font-size:14px;text-decoration:none}
+h1{font-size:27px;margin:6px 0}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 34px}
+h2{font-size:22px;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid #eaf0f7}
+h3{font-size:18px;margin:24px 0 8px}
+h4{font-size:15.5px;margin:18px 0 6px}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+th{background:#f4f7fb;color:#31435a}
+blockquote{margin:14px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#eef4fb;color:#2d3f55}
+code{background:#eef2f7;padding:1px 5px;border-radius:5px;font-size:13px}
+pre{background:#0f1b2b;color:#d7e3f2;padding:14px 16px;border-radius:10px;overflow-x:auto}
+pre code{background:none;color:inherit}
+img{max-width:100%}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+.toc{background:#f4f7fb;border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:14px}
+.toc ul{margin:4px 0;padding-left:20px}
+a{color:var(--accent)}
+@media (max-width:700px){.doc{padding:20px 16px} h1{font-size:22px}}
+@media print{body{background:#fff} .doc{border:none;padding:0} .top{display:none}}
+</style></head>
+<body><div class="wrap">
+<div class="top"><span class="sub">最终报告</span><a href="index.html">← 返回首页</a></div>
+<p class="sub">阶段性总结</p>
+<div class="doc"><h1 id="_1">退役电池容量预测：三条经得起检验的结论</h1>
+<p><strong>数据</strong>：AOC15，2 354 块退役 LFP 电芯，34 723 个充电窗口（电压 V、电量 ΔQ 两通道，每窗 835 点）。</p>
+<p><strong>协议</strong>：完全复刻论文（Zhou et al., <em>Capacity estimation of retired lithium-ion batteries using random charging segments from massive real-world data</em>）——原始曲线按 8:1:1 <strong>按曲线</strong>划分；每个子集按容量分 10 组、每组每条曲线采约 8 段；曲线等分区间、每区间取随机起点、截 r=0.6（≈835 点）；在测试集上算<strong>逐片段 RMSE</strong>。</p>
+<p><strong>统计标准</strong>：每个配置跑 <strong>10 个划分种子</strong>，用<strong>配对 t 检验</strong>判断差异是否成立。理由见附录 C：同一配方换划分种子的标准差达 ±18%，3 个种子不足以判断 ±2% 的改进。</p>
+<hr />
+<h2 id="179p-0011">一、逐曲线归一化：−17.9%（p = 0.011）</h2>
+<p><strong>问题</strong>：不同电芯之间存在传感器偏置、刻度差异与容量量级差异（8.3–12.5 Ah）。若统一用全局统计量归一化，模型必须同时适应这些量纲差异，等于把一部分容量花在学"这块电芯大概多大"上。</p>
+<p><strong>做法</strong>：对每块电芯，用它<strong>自己的所有窗口</strong>计算<strong>一个</strong>均值 μ 和一个标准差 σ（电压与电量<strong>共用同一对</strong>参数），再对该芯所有窗口做 <code>(x − μ)/σ</code>。</p>
+<p><strong>结果（10 个划分种子）</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>逐片段 RMSE (Ah)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全局归一化</td>
+<td>0.3094 ± 0.0424</td>
+</tr>
+<tr>
+<td><strong>逐曲线归一化</strong></td>
+<td><strong>0.2541 ± 0.0470</strong></td>
+</tr>
+</tbody>
+</table>
+<p>配对差 <strong>−0.0553（−17.9%）</strong>，t = −3.17，<strong>p = 0.011</strong>，<strong>9/10 个种子更好</strong>。</p>
+<p><strong>适用条件</strong>：要求一块电芯能切出多个窗口。若某电芯只有一个窗口，"逐芯统计量"退化为"逐窗统计量"，实测反而更差（0.3624 vs 0.2803）。</p>
+<hr />
+<h2 id="ica74p-26-105">二、固定电压区间 + ICA：−7.4%（p = 2.6 × 10⁻⁵）</h2>
+<p><strong>问题</strong>：随机起点的窗口覆盖的电压宽度中位数只有 0.15 V，不同窗口的物理含义各异——有的覆盖 3.25–3.40 V，有的覆盖 3.46–3.65 V。同一个模型被迫用一张网络处理"物理上不同"的输入。</p>
+<p><strong>做法</strong>：不再随机起点，而是对每条曲线<strong>固定截取 3.35–3.60 V</strong>（能覆盖 97.7% 电芯的最宽区间），再插值到 256 点<strong>均匀电压网格</strong>，得到两个通道：<code>Q(V)</code> 与 <code>dQ/dV</code>（ICA，增量容量曲线）。每芯 1 段。</p>
+<p><strong>结果（10 个折种子，同一批 2 300 芯、同样 1 个窗口）</strong></p>
+<table>
+<thead>
+<tr>
+<th>输入表示</th>
+<th>电芯级 RMSE (Ah)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时间域（835 点 V、ΔQ）</td>
+<td>0.1952 ± 0.0033</td>
+</tr>
+<tr>
+<td><strong>ICA 电压网格（256 点）</strong></td>
+<td><strong>0.1807 ± 0.0052</strong></td>
+</tr>
+</tbody>
+</table>
+<p>配对差 <strong>−0.0145（−7.4%）</strong>，t = −7.83，<strong>p = 2.6 × 10⁻⁵</strong>，<strong>10/10 个种子更好</strong>。</p>
+<p><strong>关键点</strong>：同样固定截取电压区间，但保留时间域输入时是 0.1952（无改善）；收益来自<strong>以电压为自变量</strong>这一步，而不是"截取范围固定"本身。</p>
+<p><strong>参照</strong>：同一批 2 300 芯、同样"每芯 1 个窗口"的预算下，随机滑窗基线为 0.2162 ± 0.0064 Ah。固定区间方案比它低 <strong>16.4%</strong>。</p>
+<hr />
+<h2 id="20-31">三、物理差分有效，但有明确条件（−20% ~ −31%）</h2>
+<p><strong>问题</strong>：IC（dQ/dV）与 DV（dV/dQ）是电化学诊断的标准工具，但直接加进模型往往无效。
+我们想知道<strong>在什么条件下它们有用</strong>。</p>
+<p><strong>做法</strong>：把高斯平滑（σ=10）后的 dQ/dV 与 dV/dQ 作为两个额外输入通道，其余不变。</p>
+<p><strong>结果（官方代码流程，每个配置 5 次独立运行）</strong></p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th>raw (V, Q)</th>
+<th>+IC&amp;DV</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AOC15</td>
+<td>0.5554</td>
+<td><strong>0.4113</strong></td>
+<td><strong>−26%</strong></td>
+</tr>
+<tr>
+<td>AOC23</td>
+<td>0.8267</td>
+<td><strong>0.5693</strong></td>
+<td><strong>−31%</strong></td>
+</tr>
+<tr>
+<td>CALCE CS2（留一电芯，配对）</td>
+<td>0.0449</td>
+<td><strong>0.0359</strong></td>
+<td><strong>−20%（p=0.016，5/6 折）</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>条件</strong>：窗口内 dV 处处有定义。</p>
+<ul>
+<li>恒流段、退役电池的局部窗口 → 满足 → 差分有效；</li>
+<li>完整充电曲线的恒压段（dV≈0）→ 不满足 → 差分变成噪声。</li>
+</ul>
+<p><strong>最干净的反例</strong>：NASA PCoE 上，完整充电曲线加差分反而 <strong>+134%</strong>；
+只保留恒流段后又变成 <strong>−17%</strong>。同一种变换、同一批数据，效果相反。</p>
+<hr />
+<h2 id="_2">四、结论与适用边界</h2>
+<ol>
+<li><strong>两条改进都成立</strong>（10 种子配对检验，p &lt; 0.05），且机制清晰：一条消除<strong>电芯之间的量纲差异</strong>，一条让输入的<strong>物理含义一致</strong>。</li>
+<li><strong>不能声称"超过论文"</strong>。论文 0.206 Ah 是逐片段口径；本文两条结论的对照均在协议内部完成。固定区间方案与基线的 16.4% 差距也伴随不同的窗口定义。</li>
+<li><strong>三条结论的边界</strong>：归一化要求"一块电芯有多个窗口"；固定区间要求电压覆盖
+   [3.35, 3.60] V；差分要求 dV 有定义。三者都有明确前提，不是无条件成立。</li>
+<li><strong>覆盖率代价</strong>：固定电压区间只适用于电压范围覆盖 [3.35, 3.60] V 的电芯（97.7%）。被排除的 54 块电芯在基线上 RMSE 为 0.495 Ah，多为重度老化、电压范围窄——这恰是退役电池筛选中最需要处理的一类。</li>
+<li><strong>轻度 transductive</strong>：逐曲线归一化使用测试电芯自身的输入统计量（不含标签）。部署可行（需完整曲线），但不能与"只用训练集统计量"的基线做完全等价比较。</li>
+</ol>
+<hr />
+<h2 id="a">附录 A：不成立的改动</h2>
+<table>
+<thead>
+<tr>
+<th>改动</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>更深 trunk（参数 ×4）</td>
+<td>0.2876 vs 0.2845，无提升</td>
+</tr>
+<tr>
+<td>多尺度输入 / V–Q 图像</td>
+<td>0.2902 / 0.3944，均更差</td>
+</tr>
+<tr>
+<td>不确定性头 / span-α 头</td>
+<td>0.2914 / 0.2851，无提升</td>
+</tr>
+<tr>
+<td>CapCLR 对比学习 + 2D-CNN</td>
+<td>小样本 −6%，全片段打平，参数 ×11.6</td>
+</tr>
+<tr>
+<td>回归头宽度 64/128/256/512</td>
+<td>0.200–0.212，全在噪声内</td>
+</tr>
+<tr>
+<td>33 个物理特征 + GBDT</td>
+<td>0.3057（论文协议 0.397），远不如 CNN</td>
+</tr>
+<tr>
+<td>覆盖标量 / 协议特征作为通道</td>
+<td>0.2073 / 0.2801，模型本就能自己算</td>
+</tr>
+<tr>
+<td>物理约束损失（容量 ≥ 窗口增量）</td>
+<td>10 种子 +0.4%，p = 0.85</td>
+</tr>
+<tr>
+<td>IC（dQ/dV）通道</td>
+<td>5 折协议 −10%（3/3 种子）；论文协议 +7.8%（10 种子）</td>
+</tr>
+<tr>
+<td>固定电压网格 + 部分覆盖 mask</td>
+<td>0.3017，所有输入设计里最差</td>
+</tr>
+<tr>
+<td>多区间切窗 + 聚合（3 段平均 / 加权）</td>
+<td>0.175 / 0.169，都不如单用 [3.35,3.60] 的 0.163</td>
+</tr>
+<tr>
+<td>CapCLR 对比预训练（四个数据集）</td>
+<td>全部不如普通 2D-CNN（1.0–2.3×），AOC 上还会发散</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b">附录 B：两个实现陷阱</h2>
+<ol>
+<li><strong>物理约束的量纲</strong>：约束写成 <code>span/ys</code> 时，因 span ≈ 8 Ah、ys ≈ 4.2，值约 1.9 &gt; 1，hinge 恒为正、把预测推向 1，RMSE 爆到 0.84。正确写法是 <code>(span − ylo)/ys</code>——<strong>归一化空间必须与标签一致</strong>。</li>
+<li><strong>共用归一化的含义</strong>：<code>mean()</code> / <code>std()</code> 不指定轴得到<strong>一个标量</strong>（两通道共用）。写成 <code>axis=(0,2)</code> 会变成逐通道，实测从 0.2213 掉到 0.3058。</li>
+</ol>
+<h2 id="c">附录 C：换模型之后，输入差分还合适吗</h2>
+<p>论文协议下，把"模型 × 输入设计"排成网格（每格 2 个划分种子，RMSE/Ah）：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>raw</th>
+<th>+ic (dQ/dV)</th>
+<th>+dva (dV/dQ)</th>
+<th>+ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2D-CNN</strong></td>
+<td>0.272</td>
+<td>0.266</td>
+<td><strong>0.251</strong></td>
+<td>0.266</td>
+</tr>
+<tr>
+<td>1D-CNN</td>
+<td>0.541</td>
+<td><strong>0.511</strong></td>
+<td>0.514</td>
+<td>0.533</td>
+</tr>
+<tr>
+<td>MLP</td>
+<td>0.518</td>
+<td>0.496</td>
+<td><strong>0.485</strong></td>
+<td>0.487</td>
+</tr>
+<tr>
+<td>TCN</td>
+<td><strong>0.509</strong></td>
+<td>0.531</td>
+<td>0.545</td>
+<td>0.512</td>
+</tr>
+</tbody>
+</table>
+<p>（粗体为该模型内最优）</p>
+<ol>
+<li><strong>模型之间的差距约 2 倍</strong>（0.25–0.27 vs 0.49–0.55），远超任何输入设计的变化；</li>
+<li><strong>同一模型内换输入只差 0.02–0.04</strong>，与种子噪声同量级（sd ≈ 0.027；10 种子时 0.047），
+   且<strong>没有跨模型的一致结论</strong>（2D-CNN 偏好 dva、1D-CNN 偏好 ic、MLP 偏好 dva、TCN 偏好 raw）；</li>
+<li>因此"原始 V、ΔQ 最好"<strong>只对 2D-CNN 成立</strong>（10 种子：raw 0.2541 vs ic 0.2739），不能外推。</li>
+</ol>
+<p><strong>实践建议</strong>：先选对模型，再讨论输入表示。</p>
+<h2 id="d">附录 D：方法学教训</h2>
+<p>同一配方在不同划分种子上的标准差约 <strong>±18%</strong>。因此：</p>
+<ul>
+<li><strong>3 个种子不足以判断 ±2% 的改进</strong>——我们曾用 3 个种子得出"物理约束损失 −2.4%"，扩到 10 个种子后变成 +0.4%（p = 0.85）；</li>
+<li>所有跨方法比较都应使用<strong>配对</strong>设计（同种子、同数据、只改一处）+ <strong>≥10 个种子</strong>；</li>
+<li>单种子得到的"−14%"（IC 通道）在换协议后变成 +7.8%，说明<strong>协议本身也是变量</strong>。</li>
+</ul></div>
+</div></body></html>

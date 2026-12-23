@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三条结论（10 页）</title>
+<style>
+:root{--ink:#131a22;--muted:#5a6573;--line:#e3e8ef;--accent:#1f4e79}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:var(--ink);
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.hdr h1{font-size:24px;margin:0}
+.hdr a{color:var(--accent);font-size:14px;text-decoration:none}
+.hdr p{margin:4px 0 18px;color:var(--muted);font-size:14px}
+.slide{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:26px 30px 24px;margin:0 0 18px}
+.slide-no{position:absolute;top:14px;right:16px;font-size:12px;color:#98a6b8}
+.slide-content{display:flex;flex-direction:column;gap:12px}
+.s-title{font-size:26px;font-weight:800;letter-spacing:.2px}
+.s-title p{margin:0}
+.s-sub{font-size:15px;color:var(--muted)}
+.s-sub p{margin:0}
+.s-body{font-size:14.5px}
+.s-body p{margin:4px 0}
+.s-row{display:flex;gap:12px;flex-wrap:wrap}
+.s-row>*{flex:1 1 180px}
+.s-img{margin:6px 0;text-align:center}
+.s-img img{max-width:100%;height:auto;border-radius:8px}
+.s-tbl{overflow-x:auto}
+.s-tbl table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+.s-tbl td{border:1px solid #e6ebf2;padding:7px 10px}
+.s-tbl tr:first-child td{background:#f4f7fb;font-weight:700;color:#31435a}
+@media (max-width:760px){.slide{padding:20px 16px} .s-title{font-size:21px}}
+</style></head>
+<body><div class="wrap">
+<div class="hdr"><h1>三条结论（10 页）</h1><a href="index.html">← 返回首页</a></div>
+<p></p>
+<section class="slide" id="s1"><div class="slide-no">1</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>退役电池容量预测：三条经得起检验的结论</b></span></p></div><div class="s-sub"><p><span style="color:#595959">数据：AOC15 / AOC23（退役 LFP）、NASA PCoE（18650）、CALCE CS2（软包）</span></p><p><span style="color:#595959">协议：论文协议（8:1:1 按曲线、r=0.6、按容量均衡）+ 按电芯 5 折</span></p><p><span style="color:#595959">统计：10 个划分种子 + 配对检验</span></p></div></div></section><section class="slide" id="s2"><div class="slide-no">2</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>三条结论总览</b></span></p></div><div class="s-body"><p><span style="color:#595959">每一项都在 10 个划分种子上与基线做配对比较</span></p></div><figure class="s-img"><img src="assets/slides/three/2.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">三条结论的共同点：都不是“更强的模型”，而是让训练条件与推理条件一致。</span></p></div></div></section><section class="slide" id="s3"><div class="slide-no">3</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>结论①　逐曲线归一化</b></span></p></div><div class="s-body"><p><span style="color:#595959">每块电芯用自己的均值和标准差（两通道共用），而不是全数据一份</span></p></div><figure class="s-img"><img src="assets/slides/three/3.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">前提：一块电芯要有 ≥2 个窗口；只有一个窗口时退化为逐窗口，实测反而更差（0.3624）。</span></p></div></div></section><section class="slide" id="s4"><div class="slide-no">4</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>结论②　固定电压区间 + 以电压为自变量</b></span></p></div><div class="s-body"><p><span style="color:#595959">截取 3.35–3.60 V，插值到均匀电压网格，通道 = Q(V) 与 dQ/dV</span></p></div><figure class="s-img"><img src="assets/slides/three/4.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">同样截取但保留时间域是 0.1952（无改善）——收益来自“以电压为自变量”，不是“截取固定”。</span></p></div></div></section><section class="slide" id="s5"><div class="slide-no">5</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>结论③　物理差分怎么改</b></span></p></div><div class="s-body"><p><span style="color:#595959">IC 不能直接求导：先高斯平滑（σ=10），再中心差分，再 log1p 压缩</span></p></div><figure class="s-img"><img src="assets/slides/three/5.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">直接差分的相邻点抖动是平滑后的 14 倍；在恒压段 dV≈0 时还会发散。</span></p></div></div></section><section class="slide" id="s6"><div class="slide-no">6</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>结论③　消融：改的到底是哪一步</b></span></p></div><div class="s-body"><p><span style="color:#595959">官方代码流程，AOC15，每个配置 5 次独立运行</span></p></div><figure class="s-img"><img src="assets/slides/three/6.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">平滑是必需项：去掉它，同样的两个通道增益从 −17% 掉到 +1%。</span></p></div></div></section><section class="slide" id="s7"><div class="slide-no">7</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>结论③　跨数据集：五绿一红</b></span></p></div><div class="s-body"><p><span style="color:#595959">同一种变换、同一套训练，只换数据集与窗口定义</span></p></div><figure class="s-img"><img src="assets/slides/three/7.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">唯一变差的是 NASA 完整充电曲线：恒压段 dV≈0，dQ/dV 没有定义。</span></p></div></div></section><section class="slide" id="s8"><div class="slide-no">8</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>换模型族：1D ResNet</b></span></p></div><div class="s-body"><p><span style="color:#595959">参数量对齐（708k vs 680k），只换卷积维度</span></p></div><figure class="s-img"><img src="assets/slides/three/8.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">1D ResNet + IC&amp;DV（0.254）追平 2D-CNN + raw（0.254）：差分部分替代了 2D 归纳偏置。</span></p></div></div></section><section class="slide" id="s9"><div class="slide-no">9</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>与论文对比：官方代码复现 + 两项改进</b></span></p></div><div class="s-body"><p><span style="color:#595959">每个配置 5 次独立运行；论文值为公开报告值</span></p></div><figure class="s-img"><img src="assets/slides/three/9.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">AOC15 仍差 2.00×（原因未明）；AOC23 的 0.569 已优于论文的 0.679。</span></p></div></div></section><section class="slide" id="s10"><div class="slide-no">10</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>结论与边界</b></span></p></div><div class="s-sub"><p><span style="color:#1A1A1A"><b>① 逐曲线归一化：−17.9%（p=0.011）　</b></span><span style="color:#595959">前提：一块电芯至少两个窗口。</span></p><p><span style="color:#1A1A1A"><b>② 固定电压区间 + ICA：−7.4%（p=2.6e−5）　</b></span><span style="color:#595959">前提：电压覆盖 3.35–3.60 V（97.7% 电芯）。</span></p><p><span style="color:#1A1A1A"><b>③ 物理差分 IC&amp;DV：−17% ~ −31%　</b></span><span style="color:#595959">前提：窗口内 dV 处处有定义。</span></p><p><span style="color:#1F5C3A">共同点：三条都不是“更强的模型”，而是让训练条件与推理条件一致——衡量尺度、物理含义、导数的定义域。</span></p></div></div></section>
+</div></body></html>

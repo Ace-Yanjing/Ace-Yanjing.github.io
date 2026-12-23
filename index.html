@@ -131,6 +131,10 @@ p code,li code,td code{background:#eef2f7; padding:1px 6px; border-radius:6px; f
 .kv div{border-bottom:1px dashed var(--line); padding:6px 0}
 .kv b{font-weight:700; color:#2b3a50}
 .tagrow{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+.btn{display:inline-block; margin:2px 8px 8px 0; padding:6px 14px; border-radius:8px;
+  background:var(--accent); color:#fff; font-size:13.5px; text-decoration:none}
+.btn:hover{background:#163a5c; text-decoration:none}
+.btn.ghost{background:#eef3f9; color:var(--accent)}
 .tagrow span{font-size:12.5px; padding:4px 10px; border-radius:999px; background:#eef3f9; color:#39536e}
 footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px}
 .footer-inner{max-width:var(--maxw); margin:0 auto; color:var(--muted); font-size:13.5px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
@@ -188,6 +192,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
     <a href="#adaptation">域适应</a>
     <a href="#pitfalls">踩过的坑</a>
     <a href="#conclusion">结论</a>
+    <a href="#materials">材料</a>
   </div>
 </nav>
 
@@ -714,9 +719,65 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </ol>
 </section>
 
+<!-- ============================================================ 材料 -->
+<section id="materials">
+  <div class="sec-head"><span class="chip">MATERIALS</span><h2>材料：报告、汇报与代码</h2></div>
+  <p>下面这些材料都可以直接在浏览器里阅读；原始文件也可以下载。</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>汇报 PPT（15 页）</h4>
+      <p class="small muted">面向老师的汇报稿，网页版逐页阅读，保留文字、表格与图。</p>
+      <a class="btn" href="slides-transfer.html">网页版阅读 →</a>
+      <a class="btn ghost" href="files/transfer-deck.pptx" download>下载 .pptx</a>
+    </div>
+    <div class="card">
+      <h4>详细报告（本科生版）</h4>
+      <p class="small muted">约 450 行：为什么需要迁移、四个名词、六个发现、踩过的坑。</p>
+      <a class="btn" href="report.html">网页版阅读 →</a>
+      <a class="btn ghost" href="files/transfer-report.md" download>下载 .md</a>
+    </div>
+    <div class="card">
+      <h4>关键代码</h4>
+      <p class="small muted">迁移主脚本、域适应、数据协议与模型定义，带语法高亮。</p>
+      <a class="btn" href="code.html">网页版阅读 →</a>
+      <a class="btn ghost" href="files/code/transfer_pretrain.py" download>下载 transfer_pretrain.py</a>
+    </div>
+    <div class="card">
+      <h4>实验数据</h4>
+      <p class="small muted">模型对比、多通道、迁移、少样本、AdaBN/CORAL 的结果表与 CSV。</p>
+      <a class="btn" href="results.html">网页版阅读 →</a>
+      <a class="btn ghost" href="files/results/mape_all_datasets.csv" download>下载 mape_all_datasets.csv</a>
+    </div>
+  </div>
+
+  <h3>其他汇报</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>汇报</th><th class="num">页数</th><th>内容</th><th>在线查看</th></tr></thead>
+    <tbody>
+      <tr><td>数据集与迁移学习</td><td class="num">21</td><td>每周进度汇报：数据集、迁移、域适应</td><td><a href="deck-weekly.html">网页版</a> · <a href="files/weekly-deck.pptx" download>.pptx</a></td></tr>
+      <tr><td>输入通道的调试</td><td class="num">15</td><td>多通道、多模型、多数据集</td><td><a href="deck-channels.html">网页版</a> · <a href="files/channels-deck.pptx" download>.pptx</a></td></tr>
+      <tr><td>2D-CNN 优化过程</td><td class="num">16</td><td>输入通道与训练策略的改进</td><td><a href="deck-opt.html">网页版</a> · <a href="files/opt-deck.pptx" download>.pptx</a></td></tr>
+      <tr><td>物理差分</td><td class="num">8</td><td>IC/DV 怎么改的、效果如何</td><td><a href="deck-diff.html">网页版</a> · <a href="files/diff-deck.pptx" download>.pptx</a></td></tr>
+      <tr><td>三条结论</td><td class="num">10</td><td>主线结论与边界</td><td><a href="deck-three.html">网页版</a> · <a href="files/three-deck.pptx" download>.pptx</a></td></tr>
+      <tr><td>最终汇报</td><td class="num">7</td><td>阶段性总结</td><td><a href="deck-final.html">网页版</a> · <a href="files/final-deck.pptx" download>.pptx</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>完整记录（可下载）</h3>
+  <p class="small">
+    <a class="btn ghost" href="files/REPORT.md" download>REPORT.md（17 万字符，完整实验记录）</a>
+    <a class="btn ghost" href="files/REPORT_MAIN.md" download>REPORT_MAIN.md</a>
+    <a class="btn ghost" href="files/FINAL_REPORT.md" download>FINAL_REPORT.md</a>
+    <a class="btn ghost" href="files/TUTORIAL.md" download>TUTORIAL.md</a>
+  </p>
+</section>
+
 <!-- ============================================================ 附录 -->
 <section id="appendix">
-  <div class="sec-head"><span class="chip">APPENDIX</span><h2>复现与材料</h2></div>
+  <div class="sec-head"><span class="chip">APPENDIX</span><h2>复现说明</h2></div>
 
   <h3>环境</h3>
   <div class="kv">

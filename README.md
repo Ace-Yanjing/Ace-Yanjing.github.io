@@ -4,19 +4,51 @@
 
 用 2D-CNN 估计退役锂电池容量：从输入通道、跨数据集到有标签迁移学习的四轮改进。
 
-## 这是什么
+## 网站结构
 
-一个单页静态网站（纯 HTML + CSS + 少量 JS，无第三方依赖、无构建步骤），
-记录了我从复现 2D-CNN 基线开始，到有标签迁移学习为止的完整工作：
+主页面 `index.html` 是一篇完整的长文，从复现 2D-CNN 基线讲起：
+9 个数据集 → 模型选型 → 输入通道 → 换数据集 → 有标签迁移学习 → 域适应 → 踩过的坑 → 结论。
 
-1. 任务与数据（9 个数据集）
-2. 模型选型（10 个模型横向对比）
-3. 第一轮：给模型加物理通道（IC = dQ/dV、DV = dV/dQ）
-4. 第二轮：换数据集，找方法边界
-5. 第三轮：有标签的迁移学习（源域、目标域、少样本、源域选择）
-6. 第四轮：无标签的域适应（AdaBN / CORAL，负结果）
-7. 踩过的坑（数据泄漏、GPU 非确定性、测试集不固定等）
-8. 结论与下一步
+**所有附属材料都可以在浏览器里直接阅读**（不需要下载、不需要装 PowerPoint）：
+
+| 页面 | 内容 |
+|---|---|
+| `index.html` | 主页：完整正文 + 13 张图 |
+| `slides-transfer.html` | 汇报 PPT（15 页）的**网页版** |
+| `report.html` | 迁移学习详细报告（本科生版，约 450 行） |
+| `report-main.html` / `report-final.html` | 其他两份报告 |
+| `code.html` | 关键代码（语法高亮，9 个脚本） |
+| `results.html` | 实验结果表（由 CSV 直接生成，可下载 CSV） |
+| `deck-*.html` | 其他 6 份汇报的网页版（每周进度、输入通道、优化过程、物理差分、三条结论、最终汇报） |
+
+## 目录
+
+```
+website/
+├── index.html                  # 主页
+├── slides-transfer.html        # 汇报 PPT 网页版（15 页）
+├── deck-weekly.html            # 数据集与迁移学习（21 页）
+├── deck-channels.html          # 输入通道的调试（15 页）
+├── deck-opt.html               # 2D-CNN 优化过程（16 页）
+├── deck-diff.html              # 物理差分（8 页）
+├── deck-three.html             # 三条结论（10 页）
+├── deck-final.html             # 最终汇报（7 页）
+├── report.html                 # 迁移学习汇报（本科生版）
+├── report-main.html            # 主线报告（精简版）
+├── report-final.html           # 最终报告
+├── code.html                   # 关键代码
+├── results.html                # 实验数据
+├── assets/
+│   ├── img/                    # 主页用的 13 张结果图
+│   └── slides/                 # 各份 PPT 里抽出来的图片
+└── files/                      # 可下载的原始文件
+    ├── transfer-deck.pptx      # 汇报 PPT 原件
+    ├── weekly-deck.pptx …      # 其他 PPT 原件
+    ├── transfer-report.md      # 报告原文
+    ├── REPORT.md …             # 完整实验记录
+    ├── code/                   # 关键脚本 .py
+    └── results/                # 结果 CSV
+```
 
 ## 本地预览
 
@@ -26,41 +58,45 @@ python3 -m http.server 8000
 # 打开 http://localhost:8000
 ```
 
-也可以直接双击 `index.html`。
+也可以直接双击 `index.html` 打开。
 
 ## 发布到 GitHub Pages
-
-**方式一：新建一个仓库，用仓库根目录发布**
 
 ```bash
 cd website
 git init
 git add .
-git commit -m "AI course project: capacity estimation with 2D-CNN"
+git commit -m "AI course project website"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
 ```
 
-然后在 GitHub 仓库页面：
+然后在仓库页面：
 `Settings → Pages → Build and deployment → Source: Deploy from a branch → main / (root) → Save`。
 
-**方式二：发布为个人主页**
-
-把仓库命名为 `<你的用户名>.github.io`，推上去后直接访问
+**更省事**：把仓库命名为 `<你的用户名>.github.io`，推完直接访问
 `https://<你的用户名>.github.io/`。
 
-## 目录
+## 重新生成网站
 
+网页里的 PPT 页面和代码/数据页都是由脚本生成的，改完内容后重跑即可：
+
+```bash
+cd /home/yanjing/projects/proj1
+# PPT → HTML
+python 05/src/pptx_to_html.py 05/迁移学习汇报.pptx 05/website/slides-transfer.html \
+    --title "迁移学习汇报（15 页）" --imgdir assets/slides/transfer
+# Markdown → HTML
+python 05/src/md_to_html.py 05/迁移学习汇报.md 05/website/report.html --toc
+# 代码页 / 数据页
+python 05/src/make_code_page.py
+python 05/src/make_results_page.py
 ```
-website/
-├── index.html          # 整个网站（单文件）
-├── README.md
-└── assets/
-    └── img/            # 13 张结果图
-```
+
+（需要 `python-pptx`、`markdown`、`pygments`、`pandas`。）
 
 ## 说明
 
 - 所有数字都来自 `proj1/05/results/final/` 下的 CSV，每张图下方标注了口径与种子数。
-- 网页里的图为 PNG，适合 GitHub Pages；页面宽屏 / 手机都能看，也支持打印为 PDF。
+- 网页在桌面与手机上都能正常阅读，也支持打印成 PDF。
