@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本周汇报：ReLiB 内部迁移的标签效率（14 页）</title>
+<style>
+:root{--ink:#131a22;--muted:#5a6573;--line:#e3e8ef;--accent:#1f4e79}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:var(--ink);
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.hdr h1{font-size:24px;margin:0}
+.hdr a{color:var(--accent);font-size:14px;text-decoration:none}
+.hdr p{margin:4px 0 18px;color:var(--muted);font-size:14px}
+.slide{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:26px 30px 24px;margin:0 0 18px}
+.slide-no{position:absolute;top:14px;right:16px;font-size:12px;color:#98a6b8}
+.slide-content{display:flex;flex-direction:column;gap:12px}
+.s-title{font-size:26px;font-weight:800;letter-spacing:.2px}
+.s-title p{margin:0}
+.s-sub{font-size:15px;color:var(--muted)}
+.s-sub p{margin:0}
+.s-body{font-size:14.5px}
+.s-body p{margin:4px 0}
+.s-row{display:flex;gap:12px;flex-wrap:wrap}
+.s-row>*{flex:1 1 180px}
+.s-img{margin:6px 0;text-align:center}
+.s-img img{max-width:100%;height:auto;border-radius:8px}
+.s-tbl{overflow-x:auto}
+.s-tbl table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+.s-tbl td{border:1px solid #e6ebf2;padding:7px 10px}
+.s-tbl tr:first-child td{background:#f4f7fb;font-weight:700;color:#31435a}
+@media (max-width:760px){.slide{padding:20px 16px} .s-title{font-size:21px}}
+</style></head>
+<body><div class="wrap">
+<div class="hdr"><h1>本周汇报：ReLiB 内部迁移的标签效率（14 页）</h1><a href="index.html">← 返回首页</a></div>
+<p>2026-12-25</p>
+<section class="slide" id="s1"><div class="slide-no">1</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>每个档的标签效率曲线</b></span></p></div><figure class="s-img"><img src="assets/slides/week/1_1.png" alt=""></figure></div></section><section class="slide" id="s2"><div class="slide-no">2</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>结果二：平均曲线与 2% 参考线</b></span></p></div><div class="s-body"><p><span style="color:#595959">7 个目标档的平均 MAPE（等权）+ 涨落带</span></p></div><figure class="s-img"><img src="assets/slides/week/2_1.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">K=100 时平均 1.94% 首次过 2%；K=20 时 2.96%，K=50 时 2.23%。K 越大，微调相对从零的优势越小</span></p></div></div></section><section class="slide" id="s3"><div class="slide-no">3</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>容量分布：20Ah 与 105Ah 都是双峰</b></span></p></div><div class="s-body"><p><span style="color:#595959">纵轴为窗口占比（%）；每档单独作图</span></p></div><div class="s-row"><figure class="s-img"><img src="assets/slides/week/3_1.png" alt=""></figure><figure class="s-img"><img src="assets/slides/week/3_2.png" alt=""></figure></div><div class="s-row"><figure class="s-img"><img src="assets/slides/week/3_3.png" alt=""></figure><figure class="s-img"><img src="assets/slides/week/3_4.png" alt=""></figure></div><div class="s-body"><p><span style="color:#595959">20 / 105 双峰 = 健康（SOH≈100%）+ 退役（SOH&lt;80%）混合；30Ah 长左尾；67Ah 窄单峰（易）</span></p></div></div></section><section class="slide" id="s4"><div class="slide-no">4</div><div class="slide-content"><div class="s-tbl"><table><tr><td>档</td><td>SOH 范围</td><td>SOH≥90% 的窗口占比</td><td>K=100 微调 MAPE</td></tr><tr><td>15.5 Ah</td><td>75–102%</td><td>99%</td><td>1.21%</td></tr><tr><td>67 Ah</td><td>78–103%</td><td>98%</td><td>1.15%</td></tr><tr><td>63 Ah</td><td>72–103%</td><td>95%</td><td>1.20%</td></tr><tr><td>52 Ah</td><td>69–106%</td><td>89%</td><td>1.80%</td></tr><tr><td>30 Ah</td><td>67–107%</td><td>82%</td><td>1.58%</td></tr><tr><td>20 Ah</td><td>75–110%</td><td>37%</td><td>3.81%</td></tr><tr><td>105 Ah</td><td>62–105%</td><td>36%</td><td>2.83%</td></tr></table></div><div class="s-body"><p><span style="color:#595959">20 / 105 的“健康电池”只占 36–37%（其它档 82–99%）→ 退役电池占比高是它们更难的原因之一</span></p></div></div></section><section class="slide" id="s5"><div class="slide-no">5</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>对照：两档都限制到 SOH&lt;80%</b></span></p></div><div class="s-body"><p><span style="color:#595959">同一设置，只换数据（退役电池 vs 全档）</span></p></div><figure class="s-img"><img src="assets/slides/week/5_1.png" alt=""></figure><div class="s-body"><p><span style="color:#595959">20S80：CV 11.9%→1.8%，K=5 就 1.78%；105S80：CV 16.2%→6.9%，K=100 仍 2.92% —— 105 的退役区间跨度（62–80%）仍大</span></p></div></div></section><section class="slide" id="s6"><div class="slide-no">6</div><div class="slide-content"><div class="s-title"><p><span style="color:#1A1A1A"><b>105S80 补到 K=500：下限约 2.2%</b></span></p></div><div class="s-body"><p><span style="color:#595959">K=200 → 2.57%；K=500 → 2.19%（从零 2.38%）</span></p></div><div class="s-body"><p><span style="color:#595959">K=100 → 2.92%</span></p><p><span style="color:#595959">K=200 → 2.57%</span></p><p><span style="color:#595959">K=500 → 2.19%</span></p><p><span style="color:#595959">外推 K=1000 ≈ 1.86%</span></p><p><span style="color:#595959">但该档只有 1 624 个 id 组（去掉 20% 测试后池 ≈1 300），K=1000 基本等于用光全部数据</span></p><p><span style="color:#595959">→ K≤500 内下限 ≈ 2.2%</span></p></div><figure class="s-img"><img src="assets/slides/week/6_1.png" alt=""></figure></div></section><section class="slide" id="s7"><div class="slide-no">7</div><div class="slide-content"><figure class="s-img"><img src="assets/slides/week/7_1.png" alt=""></figure></div></section><section class="slide" id="s8"><div class="slide-no">8</div><div class="slide-content"><div class="s-tbl"><table><tr><td>子集</td><td>SOH 跨度</td><td>猜均值</td><td>K=5</td><td>K=10</td><td>K=20</td><td>K=50</td><td>K=100</td></tr><tr><td>20S80</td><td>5</td><td>1.53%</td><td>1.78</td><td>1.64</td><td>1.71</td><td>1.70</td><td>1.58%</td></tr><tr><td>52S80</td><td>11</td><td>2.45%</td><td>2.67</td><td>2.63</td><td>2.00</td><td>2.02</td><td>1.92%</td></tr><tr><td>30S80</td><td>13</td><td>3.82%</td><td>3.67</td><td>3.39</td><td>3.29</td><td>2.31</td><td>2.41%</td></tr><tr><td>105S80</td><td>18</td><td>5.85%</td><td>5.83</td><td>4.41</td><td>4.13</td><td>3.38</td><td>2.92%</td></tr></table></div><figure class="s-img"><img src="assets/slides/week/8_1.png" alt=""></figure></div></section>
+</div></body></html>

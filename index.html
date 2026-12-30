@@ -190,6 +190,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
     <a href="#datasets">换数据集</a>
     <a href="#transfer">迁移学习</a>
     <a href="#adaptation">域适应</a>
+    <a href="#relib-internal">ReLiB 内部</a>
     <a href="#pitfalls">踩过的坑</a>
     <a href="#conclusion">结论</a>
     <a href="#materials">材料</a>
@@ -643,9 +644,134 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </div>
 </section>
 
+<!-- ============================================================ ReLiB 内部迁移 -->
+<section id="relib-internal">
+  <div class="sec-head"><span class="chip">07</span><h2>第五轮：ReLiB 内部迁移的标签效率</h2></div>
+  <p>
+    前四轮都是在“跨数据集”上做迁移。这一轮回到 ReLiB 内部：
+    <b>源域用 23Ah 档（11 176 窗 / 1 298 芯），其他 7 个容量档各做目标域</b>，
+    把微调池缩到 <b>K 块电芯</b>（K = 1, 3, 5, 10, 20, 50, 100），看每个档“给多少标签才够”。
+  </p>
+
+  <h3>设置</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>项</th><th>设置</th></tr></thead>
+    <tbody>
+      <tr><td>源域</td><td>ReLiB 23Ah 档：11 176 窗 / 1 298 芯，全部用于预训练（20 轮）</td></tr>
+      <tr><td>目标域</td><td>15.5 / 20 / 30 / 52 / 63 / 67 / 105 Ah（每档单独）</td></tr>
+      <tr><td>微调池</td><td>K 块电芯（1, 3, 5, 10, 20, 50, 100）；只用这 K 块的全部窗口</td></tr>
+      <tr><td>测试集</td><td>每档固定 20% 电芯（seed=42），所有 K / 种子共用</td></tr>
+      <tr><td>验证集</td><td>从这 K 块电芯的窗口里再切 15%</td></tr>
+      <tr><td>对照</td><td>同样的 K 块电芯、同样设置，从随机初始化开始训练</td></tr>
+      <tr><td>输入</td><td>四通道（V, Q, IC, DV），逐电芯归一化，835 点；5 个种子</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>结果：7 个档的标签效率曲线</h3>
+  <figure>
+    <img src="assets/img/fig_label_eff.png" alt="7 个目标档的标签效率曲线">
+    <figcaption><b>图 14</b>　7 个目标档的标签效率曲线（源域 23Ah）。实线 = 预训练 + 微调，虚线 = 从零训练，
+      点 = 单次运行，误差棒 = 5 个种子的标准差；横轴 K（对数）。</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/img/fig_label_eff_avg.png" alt="7 档平均标签效率">
+    <figcaption><b>图 15</b>　7 个档的平均 MAPE vs K：K=100 时 1.94%，首次低于 2%。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>档</th><th class="num">K=20</th><th class="num">K=100</th><th class="num">猜均值</th><th class="num">skill（K=100）</th></tr></thead>
+    <tbody>
+      <tr><td>15.5 Ah</td><td class="num">1.62%</td><td class="num">1.21%</td><td class="num">1.61%</td><td class="num">+25%</td></tr>
+      <tr><td>20 Ah</td><td class="num">5.49%</td><td class="num neg">3.81%</td><td class="num">10.35%</td><td class="num">+63%</td></tr>
+      <tr><td>30 Ah</td><td class="num">2.37%</td><td class="num">1.58%</td><td class="num">6.00%</td><td class="num">+74%</td></tr>
+      <tr><td>52 Ah</td><td class="num">3.31%</td><td class="num">1.80%</td><td class="num">5.16%</td><td class="num">+65%</td></tr>
+      <tr><td>63 Ah</td><td class="num">1.72%</td><td class="num">1.20%</td><td class="num">2.60%</td><td class="num">+54%</td></tr>
+      <tr><td>67 Ah</td><td class="num">1.64%</td><td class="num">1.15%</td><td class="num">2.34%</td><td class="num">+51%</td></tr>
+      <tr><td>105 Ah</td><td class="num">4.56%</td><td class="num neg">2.83%</td><td class="num">15.00%</td><td class="num">+81%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>为什么 20Ah / 105Ah 难：SOH 构成</h3>
+  <figure>
+    <img src="assets/img/fig_bin_diff.png" alt="三档难度分析">
+    <figcaption><b>图 16</b>　左：各档容量分布；中：K=100 的 MAPE 与容量 CV 的关系（r=0.84）；
+      右：MAPE 与训练窗数的关系。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>档</th><th>SOH 范围</th><th class="num">SOH&lt;80% 占比</th><th class="num">SOH 跨度</th><th class="num">容量 CV</th></tr></thead>
+    <tbody>
+      <tr><td>15.5 Ah</td><td>75–102%</td><td class="num">0.0%</td><td class="num">28</td><td class="num">2.1%</td></tr>
+      <tr><td>20 Ah</td><td>75–110%</td><td class="num">32.3%</td><td class="num">35</td><td class="num">11.9%</td></tr>
+      <tr><td>30 Ah</td><td>67–107%</td><td class="num">3.3%</td><td class="num">40</td><td class="num">7.3%</td></tr>
+      <tr><td>52 Ah</td><td>69–106%</td><td class="num">5.9%</td><td class="num">36</td><td class="num">7.1%</td></tr>
+      <tr><td>63 Ah</td><td>72–103%</td><td class="num">0.3%</td><td class="num">31</td><td class="num">4.1%</td></tr>
+      <tr><td>67 Ah</td><td>78–103%</td><td class="num">0.2%</td><td class="num">25</td><td class="num">3.1%</td></tr>
+      <tr><td>105 Ah</td><td>62–105%</td><td class="num">54.9%</td><td class="num">43</td><td class="num">16.2%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="grid2">
+    <figure>
+      <img src="assets/img/fig_capdist_20.png" alt="20Ah 容量分布">
+      <figcaption><b>图 17</b>　20 Ah 档容量分布（双峰 = 健康 ≈100% + 退役 &lt;80%）。</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/fig_capdist_105.png" alt="105Ah 容量分布">
+      <figcaption><b>图 18</b>　105 Ah 档容量分布——双峰更明显（70 与 100–105 Ah）。</figcaption>
+    </figure>
+  </div>
+
+  <h3>只看退役电池（SOH &lt; 80%）</h3>
+  <p>
+    把 20 / 30 / 52 / 105 四个档限制到 SOH&lt;80%（窗口级：容量不到标称的 80%），
+    重跑同一套标签效率。四个子集的 SOH 跨度分别 5 / 11 / 13 / 18 个点——正好排出难度。
+  </p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>子集</th><th class="num">SOH 跨度</th><th class="num">猜均值</th><th class="num">K=20</th><th class="num">K=100</th><th class="num">skill</th></tr></thead>
+    <tbody>
+      <tr><td>20S80</td><td class="num">5</td><td class="num">1.53%</td><td class="num">1.71%</td><td class="num">1.58%</td><td class="num">−3%</td></tr>
+      <tr><td>52S80</td><td class="num">11</td><td class="num">2.45%</td><td class="num">2.00%</td><td class="num">1.92%</td><td class="num">+22%</td></tr>
+      <tr><td>30S80</td><td class="num">13</td><td class="num">3.82%</td><td class="num">3.29%</td><td class="num">2.41%</td><td class="num">+37%</td></tr>
+      <tr><td>105S80</td><td class="num">18</td><td class="num">5.85%</td><td class="num">4.13%</td><td class="num">2.92%</td><td class="num">+50%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <img src="assets/img/fig_s80_curves.png" alt="四个 SOH<80 子集的标签效率曲线">
+    <figcaption><b>图 19</b>　四个 SOH&lt;80% 子集的标签效率曲线。SOH 跨度（5/11/13/18）与 MAPE 完全单调。</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/img/fig_105s80_largek.png" alt="105S80 的 K 扩到 500">
+    <figcaption><b>图 20</b>　105S80 补 K=200/500：K=500 时 2.19%，外推 K=1000 ≈ 1.86%。
+      该档总共只有 1 624 个 id 组，K=1000 已基本用光数据。</figcaption>
+  </figure>
+
+  <div class="callout good">
+    <span class="tag">小结</span>
+    <b>K=100 时 5/7 个档 ≤2%</b>（15.5/30/52/63/67）；<b>20 与 105 仍 3.81 / 2.83</b>，它们的 SOH&lt;80% 占 32–55%（其他档 ≤6%）。
+    SOH 跨度 5/11/13/18 的四个退役子集，K=100 的 MAPE 是 1.58 / 1.92 / 2.41 / 2.92——<b>跨度越大越难</b>。
+  </div>
+
+  <h3>顺带：MMD 试了一下，没有效果</h3>
+  <p>
+    在 105S80、K=20 上，给特征层加 MMD（RBF 多尺度，median heuristic，源域特征 detach）：
+    λ 从 1e-4 扫到 10——1e-4~0.1 完全没反应（4.01% → 4.02–4.04%），λ=1 略差，λ=10 变差 +20%。
+    <b>特征对齐在这组任务上无效</b>（和之前 CALCE 上 CORAL 的结论一致）。
+  </p>
+</section>
+
 <!-- ============================================================ 踩坑 -->
 <section id="pitfalls">
-  <div class="sec-head"><span class="chip">07</span><h2>踩过的坑（也是收获）</h2></div>
+  <div class="sec-head"><span class="chip">08</span><h2>踩过的坑（也是收获）</h2></div>
   <p>这一部分我想单独讲，因为它们都曾让结论错掉，而且很容易重犯。</p>
 
   <div class="tbl-wrap">
@@ -683,7 +809,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
 
 <!-- ============================================================ 结论 -->
 <section id="conclusion">
-  <div class="sec-head"><span class="chip">08</span><h2>结论与下一步</h2></div>
+  <div class="sec-head"><span class="chip">09</span><h2>结论与下一步</h2></div>
 
   <div class="grid3">
     <div class="card">
@@ -762,6 +888,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
       <tr><td>物理差分</td><td class="num">8</td><td>IC/DV 怎么改的、效果如何</td><td><a href="deck-diff.html">网页版</a> · <a href="files/diff-deck.pptx" download>.pptx</a></td></tr>
       <tr><td>三条结论</td><td class="num">10</td><td>主线结论与边界</td><td><a href="deck-three.html">网页版</a> · <a href="files/three-deck.pptx" download>.pptx</a></td></tr>
       <tr><td>最终汇报</td><td class="num">7</td><td>阶段性总结</td><td><a href="deck-final.html">网页版</a> · <a href="files/final-deck.pptx" download>.pptx</a></td></tr>
+      <tr><td><b>本周汇报：ReLiB 内部迁移</b></td><td class="num">14</td><td>标签效率曲线、SOH 分析、常数基线</td><td><a href="deck-week.html">网页版</a> · <a href="files/week-deck.pptx" download>.pptx</a></td></tr>
     </tbody>
   </table>
   </div>
