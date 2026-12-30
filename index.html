@@ -287,7 +287,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </ul>
 
   <figure>
-    <img src="assets/img/fig_pipeline.png" alt="IC 与 DV 通道的计算方式">
+    <img loading="lazy" decoding="async" src="assets/img/fig_pipeline.webp" alt="IC 与 DV 通道的计算方式">
     <figcaption><b>图 1</b>　差分通道怎么算：原始测量直接求导噪声极大（红），
       先做 σ=10 的高斯平滑再求导（绿）才可用。IC 与 DV 都按同样流程计算。</figcaption>
   </figure>
@@ -322,7 +322,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </div>
 
   <figure>
-    <img src="assets/img/fig_models.png" alt="六个模型在原始输入与四通道输入下的对比">
+    <img loading="lazy" decoding="async" src="assets/img/fig_models.webp" alt="六个模型在原始输入与四通道输入下的对比">
     <figcaption><b>图 2</b>　同一组四通道输入对六个模型的影响。2D-CNN 本身最强；
       加入 IC/DV 对大多数模型也有帮助（−2% ~ −18%），说明收益不是某一个模型的特例。</figcaption>
   </figure>
@@ -352,7 +352,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </div>
 
   <figure>
-    <img src="assets/img/fig_channels.png" alt="输入通道示意">
+    <img loading="lazy" decoding="async" src="assets/img/fig_channels.webp" alt="输入通道示意">
     <figcaption><b>图 3</b>　输入通道：两个原始量 + 三个候选导数通道。
       最后只采用 V、Q、IC、DV 四个通道。</figcaption>
   </figure>
@@ -372,7 +372,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </div>
 
   <figure>
-    <img src="assets/img/fig_ablation.png" alt="通道数消融">
+    <img loading="lazy" decoding="async" src="assets/img/fig_ablation.webp" alt="通道数消融">
     <figcaption><b>图 4</b>　通道数消融（AOC15，官方流程，各 5 次运行）。
       IC 与 DV 各自都能带来 −17%；再加 DQ 也只多 3 个百分点，而且 DQ 依赖步进划分，
       跨数据集不稳定，因此最终采用四通道。</figcaption>
@@ -380,7 +380,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
 
   <h3>跨 7 个数据集：6 个有效，1 个无效</h3>
   <figure>
-    <img src="assets/img/fig_mape_datasets.png" alt="七个数据集的 MAPE 对比">
+    <img loading="lazy" decoding="async" src="assets/img/fig_mape_datasets.webp" alt="七个数据集的 MAPE 对比">
     <figcaption><b>图 5</b>　加入 IC/DV 前后的测试集 MAPE（每个配置 ≥5 次运行）。
       六个连续充电曲线的数据集全部改善（−13% ~ −60%），只有 PulseBat 无效。</figcaption>
   </figure>
@@ -431,7 +431,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
     <b>+22%（差分无效）</b> 翻转为 <b>−26.8%（差分有效）</b>。
   </p>
   <figure>
-    <img src="assets/img/fig_uconn.png" alt="UConn 的一个充电段">
+    <img loading="lazy" decoding="async" src="assets/img/fig_uconn.webp" alt="UConn 的一个充电段">
     <figcaption><b>图 6</b>　UConn 的一个多步变流充电段。它与 AOC 的多步充电协议不同，
       正好用来检验方法是否对协议敏感。</figcaption>
   </figure>
@@ -442,7 +442,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
     因此试了两种处理：把 CV 段截掉、或在 CV 段冻结差分通道的值。
   </p>
   <figure>
-    <img src="assets/img/fig_cv.png" alt="CV 段的两种处理">
+    <img loading="lazy" decoding="async" src="assets/img/fig_cv.webp" alt="CV 段的两种处理">
     <figcaption><b>图 7</b>　CV 段的两种处理在两个数据集上都更差：
       AOC15 上截掉 CV 让误差上升 27.3%，AOC23 上也上升 1.8%。
       <b>保留 CV、让导数通道自己处理平台</b> 是更好的选择。</figcaption>
@@ -530,7 +530,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </div>
 
   <figure>
-    <img src="assets/img/fig_transfer_best.png" alt="AOC15 上最好的迁移结果">
+    <img loading="lazy" decoding="async" src="assets/img/fig_transfer_best.webp" alt="AOC15 上最好的迁移结果">
     <figcaption><b>图 8</b>　最好的效果：AOC15 只用 20 块电芯（614 个窗口）。
       5.65% → 4.16%（−25.9%，p=0.021）；作为参照，全量 2 354 芯从零训练是 2.66%——
       <b>用 0.85% 的数据达到全量训练 73% 的水平</b>。</figcaption>
@@ -538,7 +538,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
 
   <h3>需要多少目标数据</h3>
   <figure>
-    <img src="assets/img/fig_fewshot.png" alt="少样本曲线">
+    <img loading="lazy" decoding="async" src="assets/img/fig_fewshot.webp" alt="少样本曲线">
     <figcaption><b>图 9</b>　AOC15 按可用电芯数扫描（左）与 CALCE 按训练循环数扫描（右）。
       ≤10 芯时预训练有害，20 芯开始见效，100 芯 −19.8%；CALCE 上 200–400 循环最好，
       数据更多时收益归零。</figcaption>
@@ -574,14 +574,14 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
 
   <h3>把 ReLiB 按容量档拆开</h3>
   <figure>
-    <img src="assets/img/fig_bins.png" alt="按容量档的迁移结果">
+    <img loading="lazy" decoding="async" src="assets/img/fig_bins.webp" alt="按容量档的迁移结果">
     <figcaption><b>图 10</b>　源域 AOC23；每档 500 芯、固定测试集、10 个种子。
       收益随容量档升高而增大（相关 −0.96），最接近源域的 15.5–30 Ah 反而没有收益——
       说明受限的是<b>目标数据是否充足</b>，而不是“像不像”。</figcaption>
   </figure>
 
   <figure>
-    <img src="assets/img/fig_relib_transfer.png" alt="ReLiB 目标域的少样本迁移">
+    <img loading="lazy" decoding="async" src="assets/img/fig_relib_transfer.webp" alt="ReLiB 目标域的少样本迁移">
     <figcaption><b>图 11</b>　AOC23 → ReLiB 的少样本曲线（已剔除 AOC 数据）：
       50 芯 −3%（不显著）、200 芯 −32%（p=0.002）、1 000 芯时从零训练已经很好（2.32%），
       预训练反而略差（+8%，不显著）。</figcaption>
@@ -610,7 +610,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </p>
 
   <figure>
-    <img src="assets/img/fig_adabn.png" alt="AdaBN 的对比">
+    <img loading="lazy" decoding="async" src="assets/img/fig_adabn.webp" alt="AdaBN 的对比">
     <figcaption><b>图 12</b>　AdaBN 的对比。零样本 76.6% → 27.0%（−65%，20/20 改善），
       证明“BN 统计量错位”确实是域偏移的一大块；但对已微调的模型再做 AdaBN 反而 +50%。</figcaption>
   </figure>
@@ -631,7 +631,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </div>
 
   <figure>
-    <img src="assets/img/fig_coral.png" alt="CORAL 的权重扫描">
+    <img loading="lazy" decoding="async" src="assets/img/fig_coral.webp" alt="CORAL 的权重扫描">
     <figcaption><b>图 13</b>　CORAL 的 λ 扫描。λ=0 是普通微调（2.46%）；
       λ=1e-4 完全无效果；λ=1e-3 直接崩到 10.4%。<b>没有可用的中间值。</b></figcaption>
   </figure>
@@ -671,12 +671,12 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
 
   <h3>结果：7 个档的标签效率曲线</h3>
   <figure>
-    <img src="assets/img/fig_label_eff.png" alt="7 个目标档的标签效率曲线">
+    <img loading="lazy" decoding="async" src="assets/img/fig_label_eff.webp" alt="7 个目标档的标签效率曲线">
     <figcaption><b>图 14</b>　7 个目标档的标签效率曲线（源域 23Ah）。实线 = 预训练 + 微调，虚线 = 从零训练，
       点 = 单次运行，误差棒 = 5 个种子的标准差；横轴 K（对数）。</figcaption>
   </figure>
   <figure>
-    <img src="assets/img/fig_label_eff_avg.png" alt="7 档平均标签效率">
+    <img loading="lazy" decoding="async" src="assets/img/fig_label_eff_avg.webp" alt="7 档平均标签效率">
     <figcaption><b>图 15</b>　7 个档的平均 MAPE vs K：K=100 时 1.94%，首次低于 2%。</figcaption>
   </figure>
 
@@ -697,7 +697,7 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
 
   <h3>为什么 20Ah / 105Ah 难：SOH 构成</h3>
   <figure>
-    <img src="assets/img/fig_bin_diff.png" alt="三档难度分析">
+    <img loading="lazy" decoding="async" src="assets/img/fig_bin_diff.webp" alt="三档难度分析">
     <figcaption><b>图 16</b>　左：各档容量分布；中：K=100 的 MAPE 与容量 CV 的关系（r=0.84）；
       右：MAPE 与训练窗数的关系。</figcaption>
   </figure>
@@ -719,11 +719,11 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
 
   <div class="grid2">
     <figure>
-      <img src="assets/img/fig_capdist_20.png" alt="20Ah 容量分布">
+      <img loading="lazy" decoding="async" src="assets/img/fig_capdist_20.webp" alt="20Ah 容量分布">
       <figcaption><b>图 17</b>　20 Ah 档容量分布（双峰 = 健康 ≈100% + 退役 &lt;80%）。</figcaption>
     </figure>
     <figure>
-      <img src="assets/img/fig_capdist_105.png" alt="105Ah 容量分布">
+      <img loading="lazy" decoding="async" src="assets/img/fig_capdist_105.webp" alt="105Ah 容量分布">
       <figcaption><b>图 18</b>　105 Ah 档容量分布——双峰更明显（70 与 100–105 Ah）。</figcaption>
     </figure>
   </div>
@@ -746,11 +746,11 @@ footer{border-top:1px solid var(--line); background:#fff; padding:28px 24px 40px
   </div>
 
   <figure>
-    <img src="assets/img/fig_s80_curves.png" alt="四个 SOH<80 子集的标签效率曲线">
+    <img loading="lazy" decoding="async" src="assets/img/fig_s80_curves.webp" alt="四个 SOH<80 子集的标签效率曲线">
     <figcaption><b>图 19</b>　四个 SOH&lt;80% 子集的标签效率曲线。SOH 跨度（5/11/13/18）与 MAPE 完全单调。</figcaption>
   </figure>
   <figure>
-    <img src="assets/img/fig_105s80_largek.png" alt="105S80 的 K 扩到 500">
+    <img loading="lazy" decoding="async" src="assets/img/fig_105s80_largek.webp" alt="105S80 的 K 扩到 500">
     <figcaption><b>图 20</b>　105S80 补 K=200/500：K=500 时 2.19%，外推 K=1000 ≈ 1.86%。
       该档总共只有 1 624 个 id 组，K=1000 已基本用光数据。</figcaption>
   </figure>
