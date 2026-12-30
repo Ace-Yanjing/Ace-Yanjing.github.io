@@ -15,13 +15,13 @@
 
 | 页面 | 内容 |
 |---|---|
-| `index.html` | 主页：完整正文 + 13 张图 |
+| `index.html` | 主页：完整正文 + 21 张图 |
 | `slides-transfer.html` | 汇报 PPT（15 页）的**网页版** |
 | `report.html` | 迁移学习详细报告（本科生版，约 450 行） |
 | `report-main.html` / `report-final.html` | 其他两份报告 |
 | `code.html` | 关键代码（语法高亮，9 个脚本） |
 | `results.html` | 实验结果表（由 CSV 直接生成，可下载 CSV） |
-| `deck-*.html` | 其他 6 份汇报的网页版（每周进度、输入通道、优化过程、物理差分、三条结论、最终汇报） |
+| `deck-*.html` | 其他 7 份汇报的网页版（每周进度、输入通道、优化过程、物理差分、三条结论、最终汇报、本周汇报） |
 
 ## 目录
 
@@ -35,6 +35,7 @@ website/
 ├── deck-diff.html              # 物理差分（8 页）
 ├── deck-three.html             # 三条结论（10 页）
 ├── deck-final.html             # 最终汇报（7 页）
+├── deck-week.html              # 本周汇报：ReLiB 内部迁移（14 页）
 ├── report.html                 # 迁移学习汇报（本科生版）
 ├── report-main.html            # 主线报告（精简版）
 ├── report-final.html           # 最终报告
@@ -62,23 +63,36 @@ python3 -m http.server 8000
 
 也可以直接双击 `index.html` 打开。
 
-## 发布到 GitHub Pages
+## 发布到 GitHub Pages（已配置）
+
+站点已发布在 <https://ace-yanjing.github.io/>，仓库是
+`Ace-Yanjing/Ace-Yanjing.github.io`（GitHub 用户主页仓库，推到 `main` 后自动生效，
+不需要在 Settings 里开 Pages）。
+
+### 更新内容
 
 ```bash
-cd website
-git init
-git add .
-git commit -m "AI course project website"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git push -u origin main
+cd 05/website
+git add -A
+git commit -m "更新说明"
+git push
 ```
 
-然后在仓库页面：
-`Settings → Pages → Build and deployment → Source: Deploy from a branch → main / (root) → Save`。
+远程是 SSH 形式 `git@github.com:Ace-Yanjing/Ace-Yanjing.github.io.git`。
+本机 `~/.ssh/config` 已配置走 443 端口（这台机器上 22 端口被拒）：
 
-**更省事**：把仓库命名为 `<你的用户名>.github.io`，推完直接访问
-`https://<你的用户名>.github.io/`。
+```
+Host github.com
+  HostName ssh.github.com
+  Port 443
+  User git
+  IdentityFile ~/.ssh/id_ed25519
+```
+
+（换成 HTTPS 的话需要 GitHub 的 token，当前机器上没有存。）
+
+> 注意：**不要**往仓库里放 `CNAME` 或 `.surge/`。之前用 Surge 部署时留下的
+> `CNAME`（指向 `ace-yanjing.surge.sh`）会让 GitHub Pages 把域名带偏，已经删掉了。
 
 ## 重新生成网站
 
