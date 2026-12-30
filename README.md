@@ -4,7 +4,7 @@
 
 用 2D-CNN 估计退役锂电池容量：从输入通道、跨数据集到有标签迁移学习的四轮改进。
 
-> **在线地址**：https://ace-yanjing.surge.sh
+> **在线地址**：https://ace-yanjing.github.io/
 
 ## 网站结构
 
